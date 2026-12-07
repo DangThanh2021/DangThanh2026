@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Quản lý thiệp cưới</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f6f2ee; color: #2b2523; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 14px; }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .the { background: #fff; border: 1px solid #e4dad2; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  label { display: grid; gap: 4px; font-size: .88rem; color: #6b5f59; margin-bottom: 10px; }
+  input, textarea { font: inherit; width: 100%; padding: 9px 11px; border: 1px solid #d8cfc8; border-radius: 9px; font-size: 16px; }
+  .hang { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .hang label { flex: 1 1 200px; }
+  button { font: inherit; border: 1px solid #a8243a; background: #a8243a; color: #fff; padding: 9px 16px; border-radius: 9px; cursor: pointer; min-height: 42px; }
+  button.vien { background: #fff; color: #a8243a; }
+  .goi-y { font-size: .82rem; color: #8d817a; margin: 6px 0 0; }
+  .tb { color: #a8243a; min-height: 1.2em; margin: 6px 0 0; }
+  .tong { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tong div { background: #fbf6f1; border-radius: 10px; padding: 10px 12px; }
+  .tong b { display: block; font-size: 1.5rem; color: #a8243a; }
+  .tong span { font-size: .8rem; color: #6b5f59; }
+  .cuon { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; min-width: 640px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee4dc; vertical-align: top; }
+  th { background: #fbf6f1; font-weight: 600; }
+  .ds-link { display: grid; gap: 8px; margin-top: 12px; }
+  .ds-link div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; background: #fbf6f1; border-radius: 10px; padding: 8px 10px; }
+  .ds-link b { font-weight: 600; } .ds-link small { grid-column: 1; word-break: break-all; color: #6b5f59; }
+  .ds-link button { grid-row: 1 / span 2; grid-column: 2; padding: 6px 12px; min-height: 36px; font-size: .85rem; }
+  .loi-chuc { border-left: 3px solid #c69336; padding: 4px 0 4px 12px; margin: 0 0 12px; }
+  .loi-chuc cite { font-style: normal; font-weight: 600; font-size: .88rem; color: #a8243a; }
+  .canh-bao { background: #fff6e0; border: 1px solid #f0d58a; border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Quản lý thiệp cưới</h1>
+
+  <section class="the">
+    <div class="hang">
+      <label>Mã thiệp<input id="id" placeholder="ví dụ: khang-han" autocapitalize="off"></label>
+      <label>Mã quản lý<input id="khoa" type="password" placeholder="do cửa hàng cung cấp" autocomplete="off"></label>
+      <button id="xem" type="button">Xem danh sách</button>
+    </div>
+    <p class="tb" id="tb" role="status"></p>
+  </section>
+
+  <section class="the">
+    <h2>Tạo link mời theo tên khách</h2>
+    <label>Danh sách khách (mỗi dòng một khách)<textarea id="ds-ten" rows="6" placeholder="Anh Tuấn và gia đình&#10;Chị Lan&#10;Cô chú Hùng Mai"></textarea></label>
+    <div class="hang"><button id="tao-link" type="button">Tạo link</button><button id="chep-het" type="button" class="vien" hidden>Sao chép tất cả</button></div>
+    <p class="goi-y">Mỗi khách nhận một link riêng, thiệp hiện “Trân trọng kính mời” kèm tên khách. Gửi link qua Zalo, Messenger hoặc tin nhắn.</p>
+    <div class="ds-link" id="ds-link"></div>
+  </section>
+
+  <section class="the" id="khoi-xn" hidden>
+    <div class="hang" style="justify-content: space-between; align-items: center; margin-bottom: 10px;">
+      <h2 style="margin: 0">Xác nhận tham dự</h2><button id="csv" type="button" class="vien">Tải file Excel (CSV)</button>
+    </div>
+    <p class="canh-bao" id="che-do-thu" hidden>Chế độ thử: chưa cài máy chủ Google Sheets, dữ liệu dưới đây chỉ là các lần gửi thử trên trình duyệt này.</p>
+    <div class="tong" id="tong"></div>
+    <div class="cuon"><table><thead><tr><th>Thời gian</th><th>Họ tên</th><th>Tham dự</th><th>Số người</th><th>Khách của</th><th>Điện thoại</th><th>Lời nhắn</th></tr></thead><tbody id="bang"></tbody></table></div>
+  </section>
+
+  <section class="the" id="khoi-lb" hidden>
+    <h2>Lời chúc</h2><div id="ds-lb"></div>
+  </section>
+</main>
+<script src="/assets/cau-hinh.js"></script>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
+  var API = ((window.CAU_HINH || {}).apiUrl || '').trim(), rsvp = [];
+  $('id').value = qs.get('id') || ''; $('khoa').value = qs.get('khoa') || '';
+  if (qs.get('khoa')) history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(qs.get('id') || ''));
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function tg(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }); }
+  function chep(s, b) { navigator.clipboard.writeText(s).then(function () { var c = b.textContent; b.textContent = 'Đã sao chép'; setTimeout(function () { b.textContent = c; }, 1500); }); }
+
+  /* link mời */
+  var links = [];
+  $('tao-link').onclick = function () {
+    var id = $('id').value.trim();
+    if (!id) { $('tb').textContent = 'Vui lòng nhập mã thiệp.'; $('id').focus(); return; }
+    var goc = location.origin + '/t/' + encodeURIComponent(id) + '/?khach=';
+    links = $('ds-ten').value.split('\n').map(function (s) { return s.trim().replace(/\s+/g, ' '); }).filter(Boolean)
+      .map(function (t) { return { ten: t, url: goc + encodeURIComponent(t) }; });
+    $('ds-link').innerHTML = links.map(function (l, i) {
+      return '<div><b>' + esc(l.ten) + '</b><button type="button" data-i="' + i + '">Sao chép</button><small>' + esc(l.url) + '</small></div>';
+    }).join('');
+    $('chep-het').hidden = !links.length;
+  };
+  $('ds-link').onclick = function (e) { var i = e.target.dataset.i; if (i != null) chep(links[i].url, e.target); };
+  $('chep-het').onclick = function () { chep(links.map(function (l) { return l.ten + ': ' + l.url; }).join('\n'), this); };
+
+  /* danh sách */
+  function hienThi(dsXn, dsLb, thu) {
+    rsvp = dsXn;
+    $('khoi-xn').hidden = $('khoi-lb').hidden = false; $('che-do-thu').hidden = !thu;
+    var co = dsXn.filter(function (r) { return r.tham_du === 'Có'; });
+    var nguoi = function (ds) { return ds.reduce(function (s, r) { return s + (+r.so_nguoi || 0); }, 0); };
+    var ben = function (b) { return nguoi(co.filter(function (r) { return r.ben === b; })); };
+    $('tong').innerHTML = [[dsXn.length, 'Lượt phản hồi'], [co.length, 'Khách tham dự'], [nguoi(co), 'Tổng số người'],
+      [dsXn.length - co.length, 'Không tham dự'], [ben('Nhà trai'), 'Người — nhà trai'], [ben('Nhà gái'), 'Người — nhà gái']]
+      .map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+    $('bang').innerHTML = dsXn.slice().reverse().map(function (r) {
+      return '<tr><td>' + tg(r.thoi_gian) + '</td><td>' + esc(r.ten) + (r.khach_link && r.khach_link !== r.ten ? '<br><small>(link: ' + esc(r.khach_link) + ')</small>' : '') +
+        '</td><td>' + esc(r.tham_du) + '</td><td>' + esc(r.so_nguoi) + '</td><td>' + esc(r.ben) + '</td><td>' + esc(r.sdt) + '</td><td>' + esc(r.loi_nhan) + '</td></tr>';
+    }).join('') || '<tr><td colspan="7">Chưa có phản hồi.</td></tr>';
+    $('ds-lb').innerHTML = dsLb.slice().reverse().map(function (l) {
+      return '<blockquote class="loi-chuc"><p>' + esc(l.loi_chuc) + '</p><cite>' + esc(l.ten) + '</cite> <small>' + tg(l.thoi_gian) + '</small></blockquote>';
+    }).join('') || '<p>Chưa có lời chúc.</p>';
+  }
+  $('xem').onclick = function () {
+    var id = $('id').value.trim(), khoa = $('khoa').value;
+    if (!id) { $('tb').textContent = 'Vui lòng nhập mã thiệp.'; return; }
+    $('tb').textContent = 'Đang tải…';
+    if (!API) { // chế độ thử
+      var doc = function (l) { try { return JSON.parse(localStorage.getItem('thiep:' + id + ':' + l) || '[]'); } catch (e) { return []; } };
+      hienThi(doc('rsvp').map(function (r) { return { thoi_gian: r.thoiGian, ten: r.ten, sdt: r.sdt, tham_du: r.thamDu === 'khong' ? 'Không' : 'Có', so_nguoi: r.soNguoi, ben: r.ben, loi_nhan: r.loiNhan, khach_link: r.khach }; }),
+        doc('luubut').map(function (l) { return { thoi_gian: l.thoiGian, ten: l.ten, loi_chuc: l.loiChuc }; }), true);
+      $('tb').textContent = ''; return;
+    }
+    fetch(API + (API.indexOf('?') < 0 ? '?' : '&') + 'action=quanly&id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa))
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.loi); hienThi(j.rsvp || [], j.luuBut || [], false); $('tb').textContent = ''; })
+      .catch(function (e) { $('tb').textContent = e.message && e.message.indexOf('Sai') === 0 ? e.message : 'Không tải được dữ liệu, vui lòng thử lại.'; });
+  };
+  $('csv').onclick = function () {
+    var cot = ['thoi_gian', 'ten', 'tham_du', 'so_nguoi', 'ben', 'sdt', 'loi_nhan', 'khach_link'];
+    var dau = ['Thời gian', 'Họ tên', 'Tham dự', 'Số người', 'Khách của', 'Điện thoại', 'Lời nhắn', 'Tên trên link'];
+    var o = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var csv = '﻿' + [dau.map(o).join(',')].concat(rsvp.map(function (r) { return cot.map(function (c) { return o(c === 'thoi_gian' ? tg(r[c]) : r[c]); }).join(','); })).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'xac-nhan-tham-du-' + $('id').value.trim() + '.csv'; a.click();
+  };
+  if ($('id').value && ($('khoa').value || !API)) $('xem').click();
+})();
+</script>
+</body>
+</html>

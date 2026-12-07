@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bảng điều khiển — Thiệp cưới online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Ephesis&family=Imperial+Script&family=Pinyon+Script&family=Alex+Brush&family=Allura&family=Dancing+Script:wght@500&family=Charm&family=Cormorant+Garamond&family=Playfair+Display&family=Noto+Serif+Display&family=Montserrat:wght@600&family=Nunito&family=Quicksand&family=Lora&family=Noto+Serif&display=swap">
+<link rel="stylesheet" href="/assets/quan-tri.css">
+</head>
+<body>
+<header class="thanh">
+  <div class="thanh-trai">
+    <b class="logo">囍 Bảng điều khiển</b>
+    <label class="chon-thiep"><span class="an-chu">Thiệp đang sửa</span><select id="chon-thiep" aria-label="Thiệp đang sửa"></select></label>
+    <button type="button" class="nut nut-chinh" id="nut-moi">+ Thiệp mới</button>
+    <button type="button" class="nut" id="nut-nhan-ban">Nhân bản</button>
+  </div>
+  <div class="thanh-phai">
+    <span class="trang-thai" id="trang-thai" role="status">—</span>
+    <a class="nut" id="mo-thiep" href="#" target="_blank" rel="noopener">Mở thiệp</a>
+    <details class="them"><summary class="nut" aria-label="Thêm thao tác">⋯</summary>
+      <div class="menu">
+        <button type="button" id="nut-tai-json">Tải file JSON</button>
+        <button type="button" id="nut-mo-json">Mở file JSON</button>
+        <a href="/" target="_blank" rel="noopener">Trang bán hàng</a>
+        <a href="/quan-ly/" target="_blank" rel="noopener">Trang quản lý của khách</a>
+      </div>
+    </details>
+    <input type="file" id="file-json" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<p class="bao" id="bao-khong-api" hidden>Bảng điều khiển cần chạy bằng <code>npm run dev</code> trên máy của bạn để lưu thiệp và tải ảnh, nhạc lên. Hiện chỉ xem trước và tải file JSON được.</p>
+<p class="bao" id="bao-demo" hidden>Đây là thiệp demo để thử (link /t/demo/). Trang xem mẫu và trang bán hàng dùng dữ liệu riêng trong <code>du-lieu/mau-trinh-bay.json</code>, không bị ảnh hưởng. Bấm <b>+ Thiệp mới</b> để làm thiệp cho khách.</p>
+
+<div class="tab-dt" role="tablist"><button type="button" class="dang" data-tab="soan">Soạn</button><button type="button" data-tab="xem">Xem trước</button></div>
+
+<div class="khung">
+  <nav class="muc-luc" id="muc-luc" aria-label="Các phần"></nav>
+  <form id="form" class="cot-soan" autocomplete="off" onsubmit="return false"></form>
+  <aside class="cot-xem">
+    <div class="xem-cc">
+      <label><input type="checkbox" id="xem-bia"> Hiện bìa thiệp</label>
+      <span id="link-dt"></span>
+    </div>
+    <div class="dt"><iframe id="xem" src="/xem-truoc/" title="Xem trước thiệp"></iframe></div>
+    <ul class="canh-bao" id="canh-bao" hidden></ul>
+  </aside>
+</div>
+
+<dialog id="hop-moi">
+  <form method="dialog" class="hop" id="form-moi">
+    <h2>Thiệp mới</h2>
+    <div class="luoi2">
+      <label class="o">Tên chú rể trên thiệp<input name="chuRe" required placeholder="Minh Khang"></label>
+      <label class="o">Tên cô dâu trên thiệp<input name="coDau" required placeholder="Ngọc Hân"></label>
+    </div>
+    <label class="o">Mã thiệp (đường link)<input name="id" required pattern="[a-z0-9][a-z0-9\-]{1,59}" placeholder="khang-han-2701"><span class="goi-y">Link sẽ là /t/&lt;mã&gt;/. Tự tạo từ tên, có số ngẫu nhiên để khó đoán. Không đổi được sau khi tạo.</span></label>
+    <p class="o">Mẫu thiệp</p>
+    <div class="luoi-mau nho" id="moi-mau"></div>
+    <p class="loi" id="loi-moi" role="alert"></p>
+    <div class="hang-nut"><button class="nut" value="huy" formnovalidate>Huỷ</button><button class="nut nut-chinh" value="tao" id="nut-tao">Tạo thiệp</button></div>
+  </form>
+</dialog>
+
+<script src="/assets/cau-hinh.js"></script>
+<script>
+window.FONT_TEN_DS = { 'great-vibes': 'Great Vibes', 'ephesis': 'Ephesis', 'imperial-script': 'Imperial Script', 'pinyon-script': 'Pinyon Script', 'alex-brush': 'Alex Brush', 'allura': 'Allura',
+  'dancing-script': 'Dancing Script', 'charm': 'Charm', 'cormorant': 'Cormorant Garamond', 'playfair': 'Playfair Display', 'noto-serif-display': 'Noto Serif Display', 'montserrat': 'Montserrat' };
+window.FONT_CHU_DS = { 'be-vietnam-pro': 'Be Vietnam Pro', 'nunito': 'Nunito', 'quicksand': 'Quicksand', 'montserrat': 'Montserrat', 'lora': 'Lora', 'noto-serif': 'Noto Serif', 'cormorant': 'Cormorant Garamond' };
+</script>
+<script src="/assets/quan-tri.js"></script>
+</body>
+</html>

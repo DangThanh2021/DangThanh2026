@@ -1,0 +1,1 @@
+Thư viện nhạc dùng chung: tải lên từ bảng điều khiển (/quan-tri/, phần Nhạc nền). Chỉ bài được thiệp chọn mới được đưa lên mạng.

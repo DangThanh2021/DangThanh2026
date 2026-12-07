@@ -1,0 +1,126 @@
+{
+  "id": "mau-trinh-bay",
+  "mau": "song-hy",
+  "tieuDeBia": "Thiệp mời cưới",
+  "tieuDeDau": "Save the date",
+  "cauNoi": "Từ hôm nay, chúng mình là một nhà.",
+  "chuRe": {
+    "ten": "Minh Khang",
+    "hoTen": "Nguyễn Minh Khang",
+    "thuTu": "Trưởng nam"
+  },
+  "coDau": {
+    "ten": "Ngọc Hân",
+    "hoTen": "Trần Ngọc Hân",
+    "thuTu": "Thứ nữ"
+  },
+  "nhaTrai": {
+    "cha": "Ông Nguyễn Văn An",
+    "me": "Bà Lê Thị Bình",
+    "diaChi": "Thôn Đông, xã Hoa Mai, tỉnh Hưng Yên"
+  },
+  "nhaGai": {
+    "cha": "Ông Trần Văn Cường",
+    "me": "Bà Phạm Thị Dung",
+    "diaChi": "Số 8 phố Hoa Sữa, phường Ngọc Hà, Hà Nội"
+  },
+  "cauBaoTin": "Trân trọng báo tin lễ thành hôn của con chúng tôi",
+  "loiMoi": "Tới dự buổi tiệc chung vui cùng gia đình chúng tôi.\nSự hiện diện của quý khách là niềm vinh hạnh cho gia đình chúng tôi.",
+  "suKien": [
+    {
+      "ten": "Lễ Vu Quy",
+      "thoiGian": "2027-01-16T09:00",
+      "diaDiem": "Tư gia nhà gái",
+      "diaChi": "Số 8 phố Hoa Sữa, phường Ngọc Hà, Hà Nội"
+    },
+    {
+      "ten": "Lễ Thành Hôn",
+      "thoiGian": "2027-01-17T08:30",
+      "diaDiem": "Tư gia nhà trai",
+      "diaChi": "Thôn Đông, xã Hoa Mai, tỉnh Hưng Yên"
+    },
+    {
+      "ten": "Tiệc cưới",
+      "thoiGian": "2027-01-17T11:00",
+      "diaDiem": "Trung tâm tiệc cưới Hoa Mai",
+      "diaChi": "Sảnh Hồng Ngọc, đường Hoa Mai, tỉnh Hưng Yên",
+      "chinh": true,
+      "gioDonKhach": "10:30",
+      "gioKhaiTiec": "11:00"
+    }
+  ],
+  "anh": {
+    "bia": "/assets/demo/bia.jpg",
+    "album": [
+      "/assets/demo/anh-1.jpg",
+      "/assets/demo/anh-2.jpg",
+      "/assets/demo/anh-3.jpg",
+      "/assets/demo/anh-4.jpg",
+      "/assets/demo/anh-5.jpg",
+      "/assets/demo/anh-6.jpg",
+      "/assets/demo/anh-7.jpg"
+    ]
+  },
+  "nhac": {
+    "src": "/assets/demo/nhac-demo.wav",
+    "tuPhat": true
+  },
+  "chuyenTinhYeu": [
+    {
+      "moc": "Tháng 9 / 2019",
+      "tieuDe": "Lần đầu gặp gỡ",
+      "noiDung": "Chúng mình gặp nhau trong buổi sinh hoạt câu lạc bộ sách của trường đại học.",
+      "anh": "/assets/demo/anh-8.jpg"
+    },
+    {
+      "moc": "Tháng 2 / 2021",
+      "tieuDe": "Lời tỏ tình",
+      "noiDung": "Một chiều mưa phùn bên hồ Tây, anh ngỏ lời và em đã gật đầu."
+    },
+    {
+      "moc": "Tháng 10 / 2026",
+      "tieuDe": "Lời cầu hôn",
+      "noiDung": "Sau bảy năm bên nhau, chúng mình quyết định về chung một nhà."
+    }
+  ],
+  "rsvp": {
+    "bat": true,
+    "hanChot": "2027-01-10"
+  },
+  "luuBut": {
+    "bat": true,
+    "mau": [
+      {
+        "ten": "Gia đình chú Tư",
+        "loiChuc": "Chúc hai cháu trăm năm hạnh phúc, sớm có tin vui."
+      },
+      {
+        "ten": "Lớp K62 Ngữ văn",
+        "loiChuc": "Chúc mừng hạnh phúc hai bạn. Hẹn gặp tại tiệc cưới."
+      }
+    ]
+  },
+  "loiMungCuoi": "Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi. Quý khách ở xa có thể gửi quà mừng qua tài khoản dưới đây.",
+  "mungCuoi": [
+    {
+      "ben": "Mừng cưới chú rể",
+      "nganHang": "Ngân hàng mẫu",
+      "soTaiKhoan": "0123456789",
+      "chuTaiKhoan": "NGUYEN MINH KHANG",
+      "anhQR": "/assets/demo/qr-mau.png"
+    },
+    {
+      "ben": "Mừng cưới cô dâu",
+      "nganHang": "Ngân hàng mẫu",
+      "soTaiKhoan": "9876543210",
+      "chuTaiKhoan": "TRAN NGOC HAN",
+      "anhQR": "/assets/demo/qr-mau.png"
+    }
+  ],
+  "loiCamOn": "Rất hân hạnh được đón tiếp",
+  "chiaSe": {
+    "tieuDe": "Thiệp mời cưới Minh Khang & Ngọc Hân",
+    "moTa": "Trân trọng kính mời quý khách tới dự lễ thành hôn ngày 17.01.2027.",
+    "anh": "/assets/demo/chia-se.jpg"
+  }
+}

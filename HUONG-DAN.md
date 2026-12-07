@@ -1,0 +1,246 @@
+# Hướng dẫn vận hành — Thiệp cưới online
+
+Tài liệu cho người bán thiệp. Đọc một lần mục 1–4, sau đó mỗi đơn hàng chỉ cần làm theo mục 2.
+
+- [1. Chạy ở máy](#1-chạy-ở-máy)
+- [2. Tạo thiệp cho khách trong 15 phút](#2-tạo-thiệp-cho-khách-trong-15-phút)
+- [3. Đưa lên mạng (deploy) miễn phí](#3-đưa-lên-mạng-deploy-miễn-phí)
+- [4. Cài máy chủ xác nhận tham dự và lưu bút (Google Sheets)](#4-cài-máy-chủ-xác-nhận-tham-dự-và-lưu-bút-google-sheets)
+- [5. Nhận và xử lý xác nhận tham dự](#5-nhận-và-xử-lý-xác-nhận-tham-dự)
+- [6. Vì sao chọn cách này](#6-vì-sao-chọn-cách-này)
+- [7. Lưu ý khi bán](#7-lưu-ý-khi-bán)
+
+---
+
+## 1. Chạy ở máy
+
+Cần Node.js 20 trở lên (không cần cài gói nào) và Python 3 + Pillow nếu muốn dùng công cụ nén ảnh.
+
+```bash
+cd ~/Documents/thiep-cuoi-online
+npm run dev
+```
+
+Mở <http://localhost:8686>:
+
+| Trang | Dùng để |
+|---|---|
+| `/` | Trang bán hàng: xem 13 mẫu, bảng giá, đặt qua Zalo |
+| `/mau/<mẫu>/` | Xem từng mẫu với dữ liệu giả, ví dụ `/mau/song-hy/?khach=Anh Tuấn` |
+| `/t/demo/` | Thiệp demo để thử, sửa được trong bảng điều khiển |
+| `/quan-tri/` | **Bảng điều khiển** (chỉ chạy ở máy bạn): tạo thiệp, chọn mẫu, tải ảnh/album/mã QR, chọn hoặc tải nhạc mới, soạn nội dung, xem trước, tự lưu |
+| `/quan-ly/` | Trang của cô dâu chú rể: tạo link mời theo tên, xem danh sách xác nhận |
+
+`npm run dev` tự dựng lại khi bạn sửa file trong `src/` hoặc `du-lieu/`. Xem trên điện thoại thật cùng mạng Wi‑Fi:
+`http://<địa-chỉ-IP-máy-tính>:8686` (xem IP bằng lệnh `hostname -I`).
+
+Tham số trên link thiệp:
+
+- `?khach=Anh%20Tuấn%20và%20gia%20đình` — tên khách hiện trên bìa và lời mời.
+- `?mo=1` — bỏ qua bìa, vào thẳng nội dung (tiện khi kiểm tra).
+- `?mau=dem-sao` — xem thử cùng nội dung với mẫu khác.
+
+Danh sách mẫu: `song-hy`, `toi-gian`, `hoa-pastel`, `co-dien`, `hien-dai`, `han-quoc`, `vuon-xanh`, `dem-sao`, `linh-lan`, `do-do`, `xanh-reu`, `song-hac`, `to-duyen`.
+
+Trang xem mẫu `/mau/...` và ảnh đại diện trên trang bán hàng lấy dữ liệu cố định trong `du-lieu/mau-trinh-bay.json` (ảnh minh hoạ tự vẽ), không bị ảnh hưởng khi sửa thiệp demo hay thiệp của khách. Sau khi sửa giao diện, chụp lại ảnh đại diện bằng `bash scripts/chup-anh-mau.sh`.
+
+---
+
+## 2. Tạo thiệp cho khách trong 15 phút
+
+### Bước 0 — Gửi khách mẫu tin nhắn xin thông tin (làm trước, không tính giờ)
+
+Dán vào Zalo cho khách:
+
+```
+Anh/chị vui lòng gửi giúp em các thông tin sau:
+1. Mẫu thiệp đã chọn và gói (Cơ bản / Tiêu chuẩn / Cao cấp)
+2. Họ tên đầy đủ, tên gọi trên thiệp, thứ bậc (trưởng nam, thứ nữ…) của chú rể và cô dâu
+3. Họ tên cha mẹ và địa chỉ nhà trai, nhà gái
+4. Từng sự kiện: tên (Lễ Vu Quy / Lễ Thành Hôn / Tiệc cưới), ngày, giờ, nơi tổ chức, địa chỉ (nếu có link Google Maps càng tốt)
+5. Ảnh: 1 ảnh bìa (dọc) và các ảnh album (tối đa 6 hoặc 20 tuỳ gói)
+6. Chuyện tình yêu (không bắt buộc): 2–4 cột mốc, mỗi cột mốc 1–2 câu
+7. Mã QR ngân hàng (ảnh chụp từ ứng dụng ngân hàng), tên ngân hàng, số tài khoản, chủ tài khoản
+8. Nhạc nền (không bắt buộc): file mp3 hoặc tên bài; anh/chị cần có quyền sử dụng bài nhạc
+9. Hạn xác nhận tham dự (ví dụ trước ngày cưới 7 ngày)
+```
+
+### Bước 1 — Tạo thiệp (1 phút)
+
+Mở <http://localhost:8686/quan-tri/> → **+ Thiệp mới** → nhập tên chú rể, cô dâu, chọn mẫu → **Tạo thiệp**.
+Mã thiệp (đường link) được tự tạo kèm 4 số ngẫu nhiên cho khó đoán, ví dụ `khang-han-2701`; không đổi được sau khi tạo.
+Thiệp mới có sẵn bố cục và câu chữ chuẩn, các thông tin cá nhân để trống.
+
+### Bước 2 — Soạn thiệp (10 phút)
+
+Mọi thay đổi **tự lưu** vào `du-lieu/thiep/<mã>.json` và hiện ngay ở khung xem trước bên phải (trên điện thoại: tab **Xem trước**).
+
+1. **Mẫu thiệp:** bấm ảnh mẫu để đổi; xem trước đổi theo ngay.
+2. **Thông tin, hai họ, lời mời, sự kiện:** điền theo tin nhắn khách gửi. Ngày giờ nhập dương lịch; âm lịch và năm can chi tự tính.
+   Tích **Sự kiện chính** cho sự kiện dùng ở bìa và đếm ngược.
+3. **Ảnh cưới:** bấm **Chọn ảnh** hoặc kéo thả ảnh vào ô bìa; kéo thả nhiều ảnh cùng lúc vào ô album. Ảnh được thu về 1600px và nén
+   ngay trong trình duyệt rồi lưu vào `src/anh/<mã>/`. Dùng nút ‹ › ✕ dưới mỗi ảnh album để sắp xếp hoặc bỏ.
+   Ảnh HEIC của iPhone cần chuyển sang JPG trước.
+4. **Nhạc nền:** chọn một bài trong thư viện (nút ▶ để nghe thử), hoặc **Tải nhạc mới lên thư viện** (.mp3, .m4a, .wav, .ogg, tối đa 25 MB).
+   Thư viện nằm ở `src/nhac/`, dùng lại được cho mọi thiệp; chỉ bài đang được chọn mới được đưa lên mạng.
+5. **Hộp mừng cưới:** kéo thả ảnh mã QR khách gửi vào từng tài khoản (giữ định dạng PNG cho sắc nét).
+6. **Hiệu ứng và cài đặt:** chọn hiệu ứng bay (hoa, tim, lá, sao, tuyết) và mật độ, kiểu mở bìa, hiệu ứng khi kéo xuống/kéo lên,
+   kiểu album (lưới, xoay 3D, trượt từng ảnh, polaroid, cuộn phim, so le), phông chữ cho tên và cho nội dung, cỡ chữ, màu nhấn,
+   ẩn/hiện lịch tháng và đếm ngược. Mặc định "Theo mẫu" là lựa chọn đã phối sẵn cho từng mẫu.
+7. **Khi gửi link qua Zalo/Facebook:** bấm **Tạo từ ảnh bìa** để tự làm ảnh 1200×630 có tên cô dâu chú rể và ngày cưới.
+
+Dưới khung xem trước có link mở thiệp trên điện thoại cùng Wi‑Fi và danh sách cảnh báo (thiếu ngày giờ, thiếu ảnh…).
+**Nhân bản** tạo thiệp mới từ thiệp đang mở (tiện khi một khách đặt hai mẫu). Menu **⋯** có tải/mở file JSON để sao lưu.
+
+Ảnh khách gửi rất nhiều hoặc rất nặng có thể nén trước bằng dòng lệnh:
+`python3 scripts/nen-anh.py <thư-mục-ảnh>` (ảnh gốc giữ trong `_goc/`, không bị đưa lên mạng).
+
+### Bước 3 — Kiểm tra (2 phút)
+
+Xem danh sách cảnh báo dưới khung xem trước (hoặc chạy `npm run build`). Mở
+`http://localhost:8686/t/khang-han-2701/?khach=Anh%20Tuấn` trên điện thoại, kiểm tra:
+
+- [ ] Tên, thứ bậc, tên cha mẹ đúng chính tả, đúng dấu
+- [ ] Ngày giờ, thứ trong tuần, ngày âm lịch đúng
+- [ ] Nút **Chỉ đường** mở đúng địa điểm
+- [ ] Ảnh, nhạc chạy; mã QR quét được (thử bằng ứng dụng ngân hàng, không chuyển tiền)
+- [ ] Gửi thử một xác nhận tham dự và một lời chúc
+
+### Bước 4 — Đăng ký thiệp với máy chủ xác nhận (1 phút)
+
+Trong Google Sheet (mục 4), trang tính `QuanLy`, thêm một dòng:
+
+| id | khoa | ten_thiep | ngay_tao |
+|---|---|---|---|
+| khang-han-2701 | (6–10 ký tự ngẫu nhiên, ví dụ `t8Qm2xKa`) | Khang Hân | 07/12/2026 |
+
+Thiếu dòng này thì khách bấm gửi xác nhận sẽ nhận thông báo lỗi.
+
+### Bước 5 — Đưa lên mạng và gửi khách (1 phút)
+
+Deploy theo mục 3, rồi gửi cô dâu chú rể:
+
+```
+Thiệp của anh chị: https://<tên-miền>/t/khang-han-2701/
+Trang quản lý (tạo link mời theo tên khách, xem danh sách xác nhận):
+https://<tên-miền>/quan-ly/?id=khang-han-2701&khoa=t8Qm2xKa
+Anh chị giữ riêng link quản lý, không gửi cho khách mời.
+```
+
+Sửa thiệp: chọn thiệp ở ô **Thiệp đang sửa** trong bảng điều khiển, sửa (tự lưu), rồi build và deploy lại. Link không đổi.
+
+---
+
+## 3. Đưa lên mạng (deploy) miễn phí
+
+Toàn bộ trang web là file tĩnh trong thư mục `public/` (tạo bằng `npm run build`). Bảng điều khiển, ảnh gốc và các bài nhạc không dùng không nằm trong `public/`. Trước lần deploy đầu tiên,
+sửa `du-lieu/cau-hinh.json`:
+
+```json
+{
+  "tenCuaHang": "Tên cửa hàng của bạn",
+  "zalo": "09xxxxxxxx",
+  "diaChiWeb": "https://ten-cua-hang.pages.dev",
+  "apiUrl": "https://script.google.com/macros/s/…/exec"
+}
+```
+
+`diaChiWeb` phải đúng địa chỉ thật để ảnh xem trước hiện khi gửi link qua Zalo/Facebook.
+
+### Cách khuyên dùng: Cloudflare Pages (miễn phí, cho phép dùng thương mại, không giới hạn băng thông)
+
+Lần đầu:
+
+1. Đăng ký tài khoản Cloudflare (miễn phí), vào **Workers & Pages → Create → Pages → Upload assets**.
+2. Đặt tên dự án, ví dụ `thiep-hy` → địa chỉ sẽ là `https://thiep-hy.pages.dev`.
+3. Kéo thả thư mục `public/` → **Deploy**.
+
+Các lần sau: `npm run build` → vào dự án → **Create deployment** → kéo thả lại `public/`.
+Hoặc dùng dòng lệnh (đăng nhập một lần bằng `npx wrangler login`):
+
+```bash
+npm run build && npx wrangler pages deploy public --project-name thiep-hy
+```
+
+### Cách thay thế: Netlify
+
+<https://app.netlify.com/drop> → kéo thả `public/`. Gói miễn phí có giới hạn băng thông hằng tháng, đủ cho giai đoạn đầu.
+
+Không dùng: **Vercel gói Hobby** (điều khoản chỉ cho dự án phi thương mại), **GitHub Pages** (không dành cho
+website kinh doanh; ngoài ra địa chỉ dạng `/ten-repo/` làm sai đường dẫn ảnh).
+
+Tên miền riêng (`thiephy.vn`, khoảng 300–750 nghìn đồng/năm) gắn được vào cả hai dịch vụ; chưa cần khi mới bán.
+
+---
+
+## 4. Cài máy chủ xác nhận tham dự và lưu bút (Google Sheets)
+
+Làm một lần cho cả cửa hàng, khoảng 10 phút, miễn phí.
+
+1. Vào <https://sheets.new> bằng tài khoản Google của cửa hàng, đặt tên `Thiep cuoi - Du lieu`.
+2. **Tiện ích mở rộng → Apps Script**. Xoá nội dung có sẵn, dán toàn bộ `apps-script/Code.gs`, bấm **Lưu**.
+3. Chọn hàm `caiDat` ở thanh trên → **Chạy** → cấp quyền cho tài khoản của bạn. Sheet có thêm 3 trang tính `QuanLy`, `RSVP`, `LuuBut`.
+4. **Triển khai → Tùy chọn triển khai mới** → biểu tượng bánh răng → **Ứng dụng web**:
+   - Thực thi với tư cách: **Tôi**
+   - Người có quyền truy cập: **Bất kỳ ai**
+5. **Triển khai**, sao chép **URL ứng dụng web** (kết thúc bằng `/exec`), dán vào `apiUrl` trong `du-lieu/cau-hinh.json`.
+6. Kiểm tra: mở URL đó trên trình duyệt, thấy `{"ok":true,…}` là xong. Build và deploy lại trang web.
+
+Khi sửa `Code.gs`: **Triển khai → Quản lý triển khai → biểu tượng bút → Phiên bản: Phiên bản mới → Triển khai**
+(giữ nguyên URL, không cần sửa trang web).
+
+Chưa có `apiUrl` thì thiệp chạy ở **chế độ thử**: xác nhận và lời chúc chỉ lưu trên trình duyệt đang mở, đủ để demo.
+
+Một thiệp cần sheet riêng (ví dụ khách muốn tự giữ dữ liệu): làm lại mục này với sheet mới và điền URL vào trường
+`apiUrl` của riêng thiệp đó (bảng điều khiển → **Nâng cao**).
+
+---
+
+## 5. Nhận và xử lý xác nhận tham dự
+
+**Cô dâu chú rể** mở link quản lý (`/quan-ly/?id=…&khoa=…`):
+
+- **Tạo link mời theo tên khách**: dán danh sách khách, mỗi dòng một người → **Tạo link** → sao chép từng link
+  hoặc **Sao chép tất cả** để gửi hàng loạt.
+- **Xác nhận tham dự**: số lượt phản hồi, số khách và tổng số người tham dự, chia theo nhà trai, nhà gái;
+  bảng chi tiết kèm lời nhắn và tên trên link (biết khách nào đã mở link của mình).
+- **Tải file Excel (CSV)**: mở bằng Excel hoặc Google Sheets để xếp bàn.
+- **Lời chúc**: toàn bộ sổ lưu bút.
+
+**Người bán** xem tất cả trong Google Sheet:
+
+- Trang tính `RSVP`, `LuuBut` lọc theo cột `id`.
+- Ẩn lời chúc không phù hợp: đổi cột `hien` của dòng đó thành `FALSE` (thiệp ẩn ngay, không cần deploy).
+- Khách bấm gửi hai lần: xoá dòng trùng.
+- Khách quên mã quản lý: xem cột `khoa` ở trang tính `QuanLy`. Đổi mã: sửa ô đó.
+- Hết hạn lưu trữ: xoá dòng trong `QuanLy` (thiệp ngừng nhận xác nhận), xoá `du-lieu/thiep/<id>.json` và `src/anh/<id>/`,
+  build và deploy lại; xoá các dòng của thiệp trong `RSVP`, `LuuBut`.
+
+Gói miễn phí của Google Apps Script xử lý được khoảng 30 yêu cầu cùng lúc; khách mời gửi rải rác nên dư cho nhiều đám cưới cùng lúc.
+
+---
+
+## 6. Vì sao chọn cách này
+
+| Lựa chọn | Lý do |
+|---|---|
+| Trang tĩnh, không framework | Không có máy chủ để thuê, không có gói npm để cập nhật hay bị lỗi bảo mật; mở nhanh trong trình duyệt của Zalo. |
+| Mỗi thiệp là một file JSON | Sao lưu, sửa, nhân bản dễ; build tạo sẵn trang có thẻ xem trước để Zalo/Facebook hiện ảnh và tiêu đề (hai ứng dụng này không chạy JavaScript khi lấy ảnh xem trước). |
+| Cloudflare Pages | Miễn phí, cho phép kinh doanh, không giới hạn băng thông, máy chủ gần Việt Nam. |
+| Google Sheets + Apps Script | Miễn phí, không phải bảo trì máy chủ hay cơ sở dữ liệu, người bán mở bảng tính là thấy dữ liệu. Supabase gói miễn phí tự tạm dừng dự án sau một tuần không có truy cập; Firebase cần cấu hình và quy tắc bảo mật phức tạp hơn. |
+
+Chi phí vận hành: 0 đồng. Chỉ tốn tiền nếu mua tên miền riêng.
+
+---
+
+## 7. Lưu ý khi bán
+
+- **Quyền riêng tư:** thiệp có tên, địa chỉ của hai gia đình và số tài khoản. Trang thiệp đặt `noindex` (không lên
+  Google) nhưng ai có link vẫn mở được — nên dùng mã thiệp có số ngẫu nhiên, xoá thiệp khi hết hạn lưu trữ như đã cam kết.
+- **Nhạc nền:** chỉ dùng nhạc khách có quyền sử dụng hoặc nhạc miễn phí bản quyền. Nhạc trong demo do bộ công cụ tự tạo.
+- **Ảnh mẫu, hoa văn, mẫu thiệp:** tự vẽ bằng mã, không lấy từ thương hiệu khác. Phông chữ lấy từ Google Fonts
+  (giấy phép OFL, dùng thương mại được).
+- **Mã QR mừng cưới:** chỉ dùng ảnh QR khách gửi; kiểm tra tên chủ tài khoản trùng với cô dâu/chú rể trước khi gửi thiệp.
+- **Thanh toán:** nhận chuyển khoản sau khi khách duyệt bản xem trước; ghi rõ số lần sửa và thời hạn lưu trữ theo gói.
+- **Đổi số Zalo, tên cửa hàng:** sửa `du-lieu/cau-hinh.json`. **Đổi giá, câu chữ trang bán hàng:** sửa `src/index.html`.
+- **Cập nhật ảnh đại diện mẫu** sau khi sửa giao diện: chạy `npm run dev`, rồi `bash scripts/chup-anh-mau.sh` (cần Google Chrome).

@@ -1,0 +1,127 @@
+// Dựng trang tĩnh vào thư mục public/ — không cần cài thêm gói nào.
+//   node scripts/build.mjs
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const GOC = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = join(GOC, 'src'), RA = join(GOC, 'public'), DL = join(GOC, 'du-lieu');
+const docJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+export function build({ imLang = false } = {}) {
+  const canhBao = [];
+  const chung = docJson(join(DL, 'cau-hinh.json'));
+  // Khi web chạy trong thư mục con (ví dụ GitHub Pages: /DangThanh2026), đặt DUONG_DAN_GOC=/DangThanh2026
+  const GOC_WEB = (process.env.DUONG_DAN_GOC || '').replace(/\/$/, '');
+  if (process.env.DIA_CHI_WEB) chung.diaChiWeb = process.env.DIA_CHI_WEB;
+  if (GOC_WEB) chung.duongDanCuaHang = GOC_WEB + '/';
+  const web = (chung.diaChiWeb || '').replace(/\/$/, '');
+  const tuyetDoi = (u) => (!u ? '' : /^https?:/.test(u) ? u : web + (u.startsWith('/') ? u : '/' + u));
+
+  // danh sách mẫu lấy từ thiep.js để chỉ khai báo ở một nơi
+  const js = readFileSync(join(SRC, 'assets', 'thiep.js'), 'utf8');
+  const dsMau = [...js.matchAll(/'([a-z-]+)':\s*\{ ten: '([^']+)'/g)].map((m) => ({ id: m[1], ten: m[2] }));
+
+  rmSync(RA, { recursive: true, force: true });
+  // Không đưa lên mạng: ảnh gốc (_goc), bảng điều khiển (chỉ chạy ở máy), thư viện nhạc (chỉ chép bài đang dùng).
+  const boQua = /[\\/](_goc|quan-tri|soan-thiep|nhac)([\\/]|$)|[\\/]assets[\\/](quan-tri|soan-thiep)\.|DOC-TRUOC\.txt$/;
+  cpSync(SRC, RA, { recursive: true, filter: (f) => !boQua.test(f.slice(SRC.length)) });
+  writeFileSync(join(RA, 'assets', 'cau-hinh.js'),
+    '/* Sinh tự động từ du-lieu/cau-hinh.json — đừng sửa tay */\nwindow.CAU_HINH = ' + JSON.stringify(chung) + ';\nwindow.DS_MAU = ' + JSON.stringify(dsMau) + ';\n');
+
+  const v = Date.now().toString(36); // chống cache khi cập nhật
+  function khung(cfg, { duongDan, anTimKiem = true, xemTruoc = false } = {}) {
+    const cs = cfg?.chiaSe || {};
+    const tieuDe = cs.tieuDe || (cfg ? `Thiệp mời cưới ${cfg.chuRe?.ten} & ${cfg.coDau?.ten}` : 'Xem trước thiệp');
+    const moTa = cs.moTa || 'Trân trọng kính mời quý khách tới dự lễ thành hôn của chúng tôi.';
+    const anh = tuyetDoi(cs.anh || cfg?.anh?.bia || '');
+    const duLieu = cfg ? `<script id="du-lieu-thiep" type="application/json">${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>` : '';
+    return `<!doctype html>
+<html lang="vi"${xemTruoc ? ' data-xem-truoc' : ''}${cfg ? ` data-mau="${esc(cfg.mau)}"` : ''}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(tieuDe)}</title>
+<meta name="description" content="${esc(moTa)}">
+${anTimKiem ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(tieuDe)}">
+<meta property="og:description" content="${esc(moTa)}">
+${anh ? `<meta property="og:image" content="${esc(anh)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n` : ''}${duongDan ? `<meta property="og:url" content="${esc(web + duongDan)}">\n` : ''}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%8D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/thiep.css?v=${v}">
+</head>
+<body>
+<div id="app"></div>
+${duLieu}
+<script src="/assets/cau-hinh.js?v=${v}"></script>
+<script src="/assets/am-lich.js?v=${v}"></script>
+<script src="/assets/thiep.js?v=${v}"></script>
+</body>
+</html>
+`;
+  }
+  const ghi = (duongDan, html) => { const d = join(RA, duongDan); mkdirSync(d, { recursive: true }); writeFileSync(join(d, 'index.html'), html); };
+
+  // thiệp của từng khách
+  const dsThiep = [];
+  for (const f of readdirSync(join(DL, 'thiep')).filter((x) => x.endsWith('.json') && !x.startsWith('_'))) {
+    let cfg;
+    try { cfg = docJson(join(DL, 'thiep', f)); } catch (e) { canhBao.push(`${f}: JSON lỗi cú pháp — ${e.message}`); continue; }
+    const id = f.replace(/\.json$/, '');
+    if (cfg.id !== id) canhBao.push(`${f}: "id" phải trùng tên file (đang là "${cfg.id}")`);
+    cfg.id = id;
+    if (!/^[a-z0-9-]+$/.test(id)) canhBao.push(`${f}: tên file chỉ dùng chữ thường không dấu, số và dấu gạch ngang`);
+    if (!dsMau.some((m) => m.id === cfg.mau)) canhBao.push(`${f}: mẫu "${cfg.mau}" không tồn tại (có: ${dsMau.map((m) => m.id).join(', ')})`);
+    if (!cfg.chuRe?.ten || !cfg.coDau?.ten) canhBao.push(`${f}: thiếu tên chú rể/cô dâu`);
+    (cfg.suKien || []).forEach((s, i) => {
+      const ten = `sự kiện ${i + 1}${s.ten ? ' (' + s.ten + ')' : ''}`;
+      if (!s.thoiGian) canhBao.push(`${f}: ${ten} chưa có ngày giờ`);
+      else if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s.thoiGian)) canhBao.push(`${f}: ${ten} — ngày giờ phải dạng 2027-01-17T11:00`);
+      ['gioDonKhach', 'gioKhaiTiec'].forEach((k) => { if (s[k] && !/^\d{1,2}:\d{2}$/.test(s[k])) canhBao.push(`${f}: ${ten} — ${k === 'gioDonKhach' ? 'giờ đón khách' : 'giờ khai tiệc'} phải dạng 17:30`); });
+    });
+    const anhCuc = [cfg.anh?.bia, ...(cfg.anh?.album || []), cfg.nhac?.src, cfg.chiaSe?.anh, ...(cfg.mungCuoi || []).map((m) => m.anhQR), ...(cfg.chuyenTinhYeu || []).map((c) => c.anh)];
+    anhCuc.filter((u) => u && u.startsWith('/')).forEach((u) => { if (!existsSync(join(SRC, decodeURI(u)))) canhBao.push(`${f}: không thấy file ${u} (đặt trong src${u})`); });
+    if (cfg.chiaSe?.anh && /\.(svg|webp)$/i.test(cfg.chiaSe.anh)) canhBao.push(`${f}: ảnh chia sẻ nên là .jpg/.png để Zalo/Facebook hiển thị`);
+    if (cfg.nhac?.src?.startsWith('/nhac/')) {
+      const nguon = join(SRC, decodeURI(cfg.nhac.src));
+      if (existsSync(nguon)) { mkdirSync(join(RA, 'nhac'), { recursive: true }); cpSync(nguon, join(RA, decodeURI(cfg.nhac.src))); }
+    }
+    ghi(`t/${id}`, khung(cfg, { duongDan: `/t/${id}/` }));
+    dsThiep.push(id);
+  }
+
+  // trang xem mẫu: mỗi mẫu dùng dữ liệu demo
+  // dữ liệu cố định cho trang xem mẫu và trang bán hàng — không sửa từ bảng điều khiển, để ảnh khách không lộ ra trang mẫu
+  const demo = docJson(join(DL, 'mau-trinh-bay.json'));
+  writeFileSync(join(RA, 'assets', 'demo', 'thiep-demo.json'), JSON.stringify(demo, null, 2));
+  for (const m of dsMau) ghi(`mau/${m.id}`, khung({ ...demo, mau: m.id }, { duongDan: `/mau/${m.id}/` }));
+  ghi('xem-truoc', khung(null, { xemTruoc: true }));
+
+  if (GOC_WEB) themGocWeb(RA, GOC_WEB);
+  writeFileSync(join(RA, 'robots.txt'), 'User-agent: *\nDisallow: /t/\nDisallow: /quan-ly/\nDisallow: /xem-truoc/\nDisallow: /soan-thiep/\n');
+  if (!imLang) {
+    console.log(`Đã dựng ${dsThiep.length} thiệp (${dsThiep.join(', ')}) + ${dsMau.length} trang mẫu vào public/`);
+    canhBao.forEach((c) => console.warn('  ⚠ ' + c));
+  }
+  return canhBao;
+}
+
+// thêm tiền tố thư mục con vào mọi đường dẫn tuyệt đối /assets/, /mau/, /t/… trong html, js, css, json
+function themGocWeb(thuMuc, goc) {
+  const MUC = '(assets|anh|mau|t|nhac|quan-ly|xem-truoc)';
+  const re = new RegExp('(["\'(=,\\s])/' + MUC + '/', 'g');
+  for (const ten of readdirSync(thuMuc, { withFileTypes: true })) {
+    const p = join(thuMuc, ten.name);
+    if (ten.isDirectory()) { themGocWeb(p, goc); continue; }
+    if (!/\.(html|js|css|json)$/.test(ten.name)) continue;
+    let s = readFileSync(p, 'utf8');
+    const moi = s.replace(re, (m, truoc, muc) => truoc + goc + '/' + muc + '/').replace(/href="\/"/g, 'href="' + goc + '/"');
+    if (moi !== s) writeFileSync(p, moi);
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const cb = build();
+  if (cb.length) process.exitCode = 1;
+}

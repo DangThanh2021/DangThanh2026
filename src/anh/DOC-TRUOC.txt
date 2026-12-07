@@ -1,0 +1,1 @@
+Đặt ảnh, nhạc, mã QR của từng thiệp vào thư mục con: src/anh/<mã-thiệp>/ (ví dụ src/anh/khang-han/bia.jpg).

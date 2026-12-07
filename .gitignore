@@ -1,0 +1,14 @@
+# kết quả build
+public/
+node_modules/
+.DS_Store
+
+# DỮ LIỆU KHÁCH — không bao giờ đưa lên repo công khai (tên, địa chỉ, số tài khoản, ảnh cá nhân)
+du-lieu/thiep/*.json
+src/anh/*
+!src/anh/DOC-TRUOC.txt
+_goc/
+
+# thư viện nhạc (cần quyền sử dụng riêng)
+src/nhac/*
+!src/nhac/DOC-TRUOC.txt

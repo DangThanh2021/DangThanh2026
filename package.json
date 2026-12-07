@@ -1,0 +1,14 @@
+{
+  "name": "thiep-cuoi-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thiệp cưới online nhiều mẫu — trang tĩnh, không cần máy chủ",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "anh-demo": "python3 scripts/tao-anh-demo.py",
+    "nhac-demo": "node scripts/tao-nhac-demo.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
