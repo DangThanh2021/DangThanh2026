@@ -4,5 +4,15 @@
   "zalo": "0384400647",
   "tenZalo": "Thiệp Hỷ Online",
   "diaChiWeb": "https://dangthanh2021.github.io/DangThanh2026",
-  "apiUrl": "https://script.google.com/macros/s/AKfycbzjMhvD75_Z3I0AvF667V8B0lF25ROtorqTZ8Dj-mncbvU4hnjz_2noRaarw_4T5cYmeQ/exec"
+  "apiUrl": "https://script.google.com/macros/s/AKfycbzjMhvD75_Z3I0AvF667V8B0lF25ROtorqTZ8Dj-mncbvU4hnjz_2noRaarw_4T5cYmeQ/exec",
+  "nhacMacDinh": {
+    "ten": "Hỏi Vợ Ngoại Thành – H2K",
+    "url": "https://www.youtube.com/watch?v=eJBsfMHaa94"
+  },
+  "thuVienYouTube": [
+    {
+      "ten": "Hỏi Vợ Ngoại Thành – H2K",
+      "url": "https://www.youtube.com/watch?v=eJBsfMHaa94"
+    }
+  ]
 }

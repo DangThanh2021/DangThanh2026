@@ -516,6 +516,49 @@
   }
   var GIAM_CHUYEN_DONG = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* nhạc nền từ YouTube: phát bằng trình phát chính thức của YouTube (không tải file) */
+  function ytId(u) {
+    var m = String(u || '').match(/^https:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+  var ytApi = null;
+  function napYT() {
+    if (ytApi) return ytApi;
+    ytApi = new Promise(function (ok) {
+      if (window.YT && YT.Player) return ok();
+      var cu = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (cu) cu(); ok(); };
+      var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+    });
+    return ytApi;
+  }
+  function taoNhacYT(id) { // cùng cách dùng với Audio: play(), pause(), paused
+    var o = { paused: true, muonPhat: false, player: null, khoa: 'yt:' + id,
+      getAttribute: function () { return o.khoa; },
+      play: function () { o.muonPhat = true; if (o.player && o.player.playVideo) o.player.playVideo(); return Promise.resolve(); },
+      pause: function () { o.muonPhat = false; if (o.player && o.player.pauseVideo) o.player.pauseVideo(); }
+    };
+    o.gan = function (el) {
+      napYT().then(function () {
+        if (o.player) { try { o.player.destroy(); } catch (e) {} }
+        o.paused = true;
+        o.player = new YT.Player(el, { videoId: id, width: '100%', height: '100%',
+          playerVars: { rel: 0, playsinline: 1, loop: 1, playlist: id, modestbranding: 1 },
+          events: {
+            onReady: function () { if (o.muonPhat) o.player.playVideo(); },
+            onStateChange: function (e) { o.paused = e.data !== 1; if (e.data === 1) o.muonPhat = true; if (o.onplay) o.onplay(); }
+          } });
+      });
+    };
+    return o;
+  }
+  function phanNhacYT(cfg) {
+    if (!cfg.nhac || !ytId(cfg.nhac.src)) return '';
+    return '<section class="phan nhac-yt hien-dan"><h3 class="tieu-de">Bài hát của chúng mình</h3>' +
+      (cfg.nhac.tenBai ? '<p class="mo-ta">' + esc(cfg.nhac.tenBai) + '</p>' : '') +
+      '<div class="yt-khung"><div id="yt-nhac"></div></div></section>';
+  }
+
   /* chỉ nhận link http(s) hoặc đường dẫn trong trang — chặn javascript:, data: … do khách nhập */
   function urlAn(u) {
     u = String(u == null ? '' : u).trim();
@@ -526,6 +569,8 @@
     (cfg.chuyenTinhYeu || []).forEach(function (c) { c.anh = urlAn(c.anh); });
     (cfg.mungCuoi || []).forEach(function (m) { m.anhQR = urlAn(m.anhQR); });
     (cfg.suKien || []).forEach(function (k) { k.banDo = urlAn(k.banDo); });
+    var ch = window.CAU_HINH || {};
+    if (!cfg.nhac && ch.nhacMacDinh) cfg.nhac = { src: ch.nhacMacDinh.url, tenBai: ch.nhacMacDinh.ten, tuPhat: true };
     if (cfg.nhac) cfg.nhac.src = urlAn(cfg.nhac.src);
     if (cfg.apiUrl) cfg.apiUrl = /^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.apiUrl) ? cfg.apiUrl : '';
     return cfg;
@@ -554,7 +599,7 @@
       (daMoThiep ? '' : phanBia(cfg, khach)) +
       '<main class="thiep">' + phanDau(cfg) + ngan(mau) + phanLoiMoi(cfg, khach) + ngan(mau) +
       phanSuKien(cfg) + phanDemNguoc(cfg) + phanChuyenTinh(cfg) + phanAlbum(cfg) +
-      phanXacNhan(cfg, khach) + phanLuuBut(cfg) + phanMungCuoi(cfg) + phanCuoi(cfg) + '</main>' +
+      phanXacNhan(cfg, khach) + phanLuuBut(cfg) + phanMungCuoi(cfg) + phanNhacYT(cfg) + phanCuoi(cfg) + '</main>' +
       (cfg.nhac && cfg.nhac.src ? '<button class="nut-nhac" id="nut-nhac" type="button" aria-label="Bật nhạc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(.6 .4)"><path d="M9 17V6.2l10-2V15"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></g></svg></button>' : '') +
       '<div class="xem-anh" id="xem-anh" hidden><button class="xa-dong" aria-label="Đóng">×</button><button class="xa-truoc" aria-label="Ảnh trước">‹</button><img alt=""><button class="xa-sau" aria-label="Ảnh sau">›</button></div>';
     ganSuKien(cfg);
@@ -586,10 +631,13 @@
 
     // nhạc
     if (cfg.nhac && cfg.nhac.src) {
-      if (!nhac || nhac.getAttribute('data-src') !== cfg.nhac.src) {
+      var yt = ytId(cfg.nhac.src);
+      if (!nhac || nhac.getAttribute('data-src') !== (yt ? 'yt:' + yt : cfg.nhac.src)) {
         if (nhac) nhac.pause();
-        nhac = new Audio(cfg.nhac.src); nhac.loop = true; nhac.preload = 'none'; nhac.setAttribute('data-src', cfg.nhac.src);
+        if (yt) nhac = taoNhacYT(yt);
+        else { nhac = new Audio(cfg.nhac.src); nhac.loop = true; nhac.preload = 'none'; nhac.setAttribute('data-src', cfg.nhac.src); }
       }
+      if (yt) nhac.gan(document.getElementById('yt-nhac'));
       var nn = document.getElementById('nut-nhac');
       capNhatNutNhac();
       nn.addEventListener('click', function () { batNhac(nhac.paused); });

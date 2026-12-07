@@ -56,7 +56,7 @@
       { p: 'anh.bia', n: 'Ảnh bìa (ảnh dọc)', loai: 'anh', tien: 'bia', rong: true },
       { p: 'anh.album', n: 'Album ảnh', loai: 'album', rong: true }
     ] },
-    { ma: 'nhac', nhom: 'Nhạc nền', moTa: 'Chỉ dùng nhạc khách có quyền sử dụng hoặc nhạc miễn phí bản quyền.', truong: [
+    { ma: 'nhac', nhom: 'Nhạc nền', moTa: 'Bài từ YouTube phát bằng trình phát YouTube chính thức, hiện ở cuối thiệp. Nhạc tự tải lên: chỉ dùng bài bạn có quyền sử dụng.', truong: [
       { p: 'nhac.src', loai: 'nhac', rong: true }, { p: 'nhac.tuPhat', n: 'Tự phát nhạc khi khách mở thiệp', loai: 'tich', macDinh: true }
     ] },
     { ma: 'chuyen-tinh', nhom: 'Chuyện tình yêu', mang: 'chuyenTinhYeu', tenMuc: 'Cột mốc', mucMoi: { moc: '', tieuDe: '', noiDung: '' }, truongMuc: [
@@ -168,7 +168,8 @@
         };
         return '<div class="ds-nhac">' + bai('', 'Không dùng nhạc nền', '') +
           (coTrongDs ? '' : bai(giaTri, giaTri.split('/').pop(), 'Nhạc riêng của thiệp')) +
-          dsNhac.map(function (b) { return bai(b.duongDan, b.ten, b.kb ? Math.round(b.kb / 102.4) / 10 + ' MB · thư viện' : 'thư viện'); }).join('') + '</div>' +
+          dsNhac.map(function (b) { return bai(b.duongDan, b.ten, b.yt ? 'YouTube · phát bằng trình phát YouTube' : b.kb ? Math.round(b.kb / 102.4) / 10 + ' MB · thư viện' : 'thư viện'); }).join('') + '</div>' +
+          '<label class="o"><span class="nhan">Hoặc dán link YouTube của bài hát</span><input type="url" id="o-youtube" placeholder="https://www.youtube.com/watch?v=…" value="' + esc(/youtu/.test(giaTri || '') && !dsNhac.some(function (b) { return b.duongDan === giaTri; }) ? giaTri : '') + '"></label>' +
           '<div class="hang-nut" style="justify-content:flex-start"><button type="button" class="nut nut-nho" id="nut-tai-nhac"' + (coApi || ONLINE ? '' : ' disabled') + '>' + (ONLINE ? 'Tải nhạc của bạn lên (.mp3, tối đa 10 MB)' : 'Tải nhạc mới lên thư viện') + '</button>' +
           '<span class="tien-trinh" id="tien-trinh-nhac"></span></div><p class="goi-y">Nhạc trong thư viện dùng lại được cho mọi thiệp. Chỉ bài đang được chọn mới được đưa lên mạng.</p>';
     }
@@ -208,8 +209,15 @@
 
   form.addEventListener('input', function (e) {
     var el = e.target;
+    if (el.id === 'o-youtube') {
+      var v = el.value.trim();
+      if (!v || /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(v)) { dat(duLieu, 'nhac.src', v || undefined); dat(duLieu, 'nhac.tenBai', undefined); thayDoi(); }
+      return;
+    }
     if (el.name === 'chon-nhac') {
       dat(duLieu, 'nhac.src', el.value || undefined);
+      var bChon = dsNhac.filter(function (b) { return b.duongDan === el.value; })[0];
+      dat(duLieu, 'nhac.tenBai', bChon && bChon.yt ? bChon.ten : undefined);
       form.querySelectorAll('.bai').forEach(function (b) { b.classList.toggle('chon', b.contains(el)); });
       return thayDoi();
     }
@@ -329,6 +337,7 @@
   var nguoiNghe = null;
   function ngheThu(b) {
     var src = b.dataset.nghe;
+    if (/youtu/.test(src)) { window.open(src, '_blank', 'noopener'); return; }
     if (nguoiNghe && nguoiNghe.dataset.src === src && !nguoiNghe.paused) { nguoiNghe.pause(); b.textContent = '▶'; return; }
     if (nguoiNghe) nguoiNghe.pause();
     form.querySelectorAll('.nut-nghe').forEach(function (x) { x.textContent = '▶'; });
@@ -336,10 +345,13 @@
     nguoiNghe.onended = function () { b.textContent = '▶'; };
     b.textContent = '❚❚';
   }
+  function dsYouTube() {
+    return ((window.CAU_HINH || {}).thuVienYouTube || []).map(function (b) { return { ten: b.ten, duongDan: b.url, yt: true }; });
+  }
   function taiDsNhac() {
-    if (ONLINE) { dsNhac = [{ ten: 'Nhạc demo (không lời)', duongDan: '/assets/demo/nhac-demo.wav' }]; return Promise.resolve(); }
-    if (!coApi) return Promise.resolve();
-    return api('/api/nhac').then(function (j) { dsNhac = j.ds; }).catch(function () {});
+    if (ONLINE) { dsNhac = dsYouTube().concat([{ ten: 'Nhạc demo (không lời)', duongDan: '/assets/demo/nhac-demo.wav' }]); return Promise.resolve(); }
+    if (!coApi) { dsNhac = dsYouTube(); return Promise.resolve(); }
+    return api('/api/nhac').then(function (j) { dsNhac = dsYouTube().concat(j.ds); }).catch(function () { dsNhac = dsYouTube(); });
   }
   function taiNhacLen() {
     chonFile('audio/*,.mp3,.m4a,.wav,.ogg', false).then(function (fs) {
