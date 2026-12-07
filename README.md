@@ -8,7 +8,9 @@ npm run dev        # chạy ở máy: http://localhost:8686 — bảng điều k
 npm run build      # dựng thư mục public/ để đưa lên mạng
 ```
 
-Hướng dẫn đầy đủ (tạo thiệp cho khách trong 15 phút, deploy, xác nhận tham dự): **[HUONG-DAN.md](HUONG-DAN.md)**.
+Hướng dẫn đầy đủ (khách tự làm thiệp online, tạo thiệp cho khách trong 15 phút, deploy, xác nhận tham dự): **[HUONG-DAN.md](HUONG-DAN.md)**.
+
+Trang cho khách tự làm thiệp: `/tao-thiep/?id=…&khoa=…` (dữ liệu lưu qua Google Apps Script + Google Drive, xem `apps-script/Code.gs`).
 
 ## Tính năng của mỗi thiệp
 
@@ -23,7 +25,8 @@ du-lieu/cau-hinh.json      tên cửa hàng, số Zalo, địa chỉ web, URL Ap
 du-lieu/thiep/<mã>.json    mỗi file là một thiệp → /t/<mã>/   (demo.json là thiệp thử)
 du-lieu/mau-trinh-bay.json  dữ liệu cố định cho trang xem mẫu /mau/<mẫu>/ và trang bán hàng
 src/                       trang bán hàng, quản lý, giao diện thiệp (assets/thiep.js, thiep.css)
-src/quan-tri/              bảng điều khiển (chỉ chạy ở máy, không đưa lên mạng; API trong scripts/serve.mjs)
+src/quan-tri/              bảng điều khiển của người bán (chỉ chạy ở máy; API trong scripts/serve.mjs)
+src/tao-thiep/             trang khách tự làm thiệp online (dùng chung assets/quan-tri.js, lưu qua Apps Script)
 src/anh/<mã>/              ảnh, mã QR của từng thiệp (tải lên từ bảng điều khiển)
 src/nhac/                  thư viện nhạc dùng chung
 apps-script/Code.gs        máy chủ miễn phí cho xác nhận tham dự + lưu bút (Google Sheets)

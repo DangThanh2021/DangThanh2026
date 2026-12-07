@@ -15,6 +15,7 @@ export function build({ imLang = false } = {}) {
   // Khi web chạy trong thư mục con (ví dụ GitHub Pages: /DangThanh2026), đặt DUONG_DAN_GOC=/DangThanh2026
   const GOC_WEB = (process.env.DUONG_DAN_GOC || '').replace(/\/$/, '');
   if (process.env.DIA_CHI_WEB) chung.diaChiWeb = process.env.DIA_CHI_WEB;
+  if (process.env.API_URL) chung.apiUrl = process.env.API_URL; // dùng khi thử với máy chủ giả lập
   if (GOC_WEB) chung.duongDanCuaHang = GOC_WEB + '/';
   const web = (chung.diaChiWeb || '').replace(/\/$/, '');
   const tuyetDoi = (u) => (!u ? '' : /^https?:/.test(u) ? u : web + (u.startsWith('/') ? u : '/' + u));
@@ -25,20 +26,20 @@ export function build({ imLang = false } = {}) {
 
   rmSync(RA, { recursive: true, force: true });
   // Không đưa lên mạng: ảnh gốc (_goc), bảng điều khiển (chỉ chạy ở máy), thư viện nhạc (chỉ chép bài đang dùng).
-  const boQua = /[\\/](_goc|quan-tri|soan-thiep|nhac)([\\/]|$)|[\\/]assets[\\/](quan-tri|soan-thiep)\.|DOC-TRUOC\.txt$/;
+  const boQua = /[\\/](_goc|quan-tri|soan-thiep|nhac)([\\/]|$)|DOC-TRUOC\.txt$/; // assets/quan-tri.* được dùng cho trang /tao-thiep/
   cpSync(SRC, RA, { recursive: true, filter: (f) => !boQua.test(f.slice(SRC.length)) });
   writeFileSync(join(RA, 'assets', 'cau-hinh.js'),
     '/* Sinh tự động từ du-lieu/cau-hinh.json — đừng sửa tay */\nwindow.CAU_HINH = ' + JSON.stringify(chung) + ';\nwindow.DS_MAU = ' + JSON.stringify(dsMau) + ';\n');
 
   const v = Date.now().toString(36); // chống cache khi cập nhật
-  function khung(cfg, { duongDan, anTimKiem = true, xemTruoc = false } = {}) {
+  function khung(cfg, { duongDan, anTimKiem = true, xemTruoc = false, taiOnline = false } = {}) {
     const cs = cfg?.chiaSe || {};
-    const tieuDe = cs.tieuDe || (cfg ? `Thiệp mời cưới ${cfg.chuRe?.ten} & ${cfg.coDau?.ten}` : 'Xem trước thiệp');
+    const tieuDe = cs.tieuDe || (cfg && cfg.chuRe ? `Thiệp mời cưới ${cfg.chuRe?.ten} & ${cfg.coDau?.ten}` : 'Xem trước thiệp');
     const moTa = cs.moTa || 'Trân trọng kính mời quý khách tới dự lễ thành hôn của chúng tôi.';
     const anh = tuyetDoi(cs.anh || cfg?.anh?.bia || '');
-    const duLieu = cfg ? `<script id="du-lieu-thiep" type="application/json">${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>` : '';
+    const duLieu = cfg && !taiOnline ? `<script id="du-lieu-thiep" type="application/json">${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script>` : '';
     return `<!doctype html>
-<html lang="vi"${xemTruoc ? ' data-xem-truoc' : ''}${cfg ? ` data-mau="${esc(cfg.mau)}"` : ''}>
+<html lang="vi"${xemTruoc ? ' data-xem-truoc' : ''}${cfg && cfg.mau ? ` data-mau="${esc(cfg.mau)}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -97,9 +98,10 @@ ${duLieu}
   writeFileSync(join(RA, 'assets', 'demo', 'thiep-demo.json'), JSON.stringify(demo, null, 2));
   for (const m of dsMau) ghi(`mau/${m.id}`, khung({ ...demo, mau: m.id }, { duongDan: `/mau/${m.id}/` }));
   ghi('xem-truoc', khung(null, { xemTruoc: true }));
+  ghi('t', khung({ chiaSe: { tieuDe: 'Thiệp mời cưới', moTa: 'Trân trọng kính mời quý khách tới dự lễ thành hôn của chúng tôi.', anh: '/assets/demo/chia-se.jpg' } }, { duongDan: '/t/', taiOnline: true }));
 
   if (GOC_WEB) themGocWeb(RA, GOC_WEB);
-  writeFileSync(join(RA, 'robots.txt'), 'User-agent: *\nDisallow: /t/\nDisallow: /quan-ly/\nDisallow: /xem-truoc/\nDisallow: /soan-thiep/\n');
+  writeFileSync(join(RA, 'robots.txt'), 'User-agent: *\nDisallow: /t/\nDisallow: /quan-ly/\nDisallow: /xem-truoc/\nDisallow: /soan-thiep/\nDisallow: /tao-thiep/\n');
   if (!imLang) {
     console.log(`Đã dựng ${dsThiep.length} thiệp (${dsThiep.join(', ')}) + ${dsMau.length} trang mẫu vào public/`);
     canhBao.forEach((c) => console.warn('  ⚠ ' + c));
@@ -109,7 +111,7 @@ ${duLieu}
 
 // thêm tiền tố thư mục con vào mọi đường dẫn tuyệt đối /assets/, /mau/, /t/… trong html, js, css, json
 function themGocWeb(thuMuc, goc) {
-  const MUC = '(assets|anh|mau|t|nhac|quan-ly|xem-truoc)';
+  const MUC = '(assets|anh|mau|t|nhac|quan-ly|xem-truoc|tao-thiep)';
   const re = new RegExp('(["\'(=,\\s])/' + MUC + '/', 'g');
   for (const ten of readdirSync(thuMuc, { withFileTypes: true })) {
     const p = join(thuMuc, ten.name);

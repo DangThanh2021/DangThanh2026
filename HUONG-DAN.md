@@ -3,12 +3,41 @@
 Tài liệu cho người bán thiệp. Đọc một lần mục 1–4, sau đó mỗi đơn hàng chỉ cần làm theo mục 2.
 
 - [1. Chạy ở máy](#1-chạy-ở-máy)
+- [0. Khách tự làm thiệp online (cách bán nhanh nhất)](#0-khách-tự-làm-thiệp-online-cách-bán-nhanh-nhất)
 - [2. Tạo thiệp cho khách trong 15 phút](#2-tạo-thiệp-cho-khách-trong-15-phút)
 - [3. Đưa lên mạng (deploy) miễn phí](#3-đưa-lên-mạng-deploy-miễn-phí)
-- [4. Cài máy chủ xác nhận tham dự và lưu bút (Google Sheets)](#4-cài-máy-chủ-xác-nhận-tham-dự-và-lưu-bút-google-sheets)
+- [4. Cài máy chủ (Google Sheets + Drive)](#4-cài-máy-chủ-google-sheets--drive)
 - [5. Nhận và xử lý xác nhận tham dự](#5-nhận-và-xử-lý-xác-nhận-tham-dự)
 - [6. Vì sao chọn cách này](#6-vì-sao-chọn-cách-này)
 - [7. Lưu ý khi bán](#7-lưu-ý-khi-bán)
+
+---
+
+## 0. Khách tự làm thiệp online (cách bán nhanh nhất)
+
+Khách tự chọn mẫu, tải ảnh, chọn nhạc, điền thông tin ngay trên điện thoại hoặc máy tính, không cần bạn soạn hộ.
+Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheets--drive).
+
+**Mỗi đơn hàng (1 phút):**
+1. Khách chuyển khoản.
+2. Mở Google Sheet của cửa hàng → menu **Thiệp cưới → Tạo thiệp cho khách** → nhập tên chú rể, tên cô dâu.
+3. Hộp thoại hiện sẵn tin nhắn gồm 3 link. Sao chép, gửi khách qua Zalo:
+   - **Link tạo và sửa thiệp** `…/tao-thiep/?id=…&khoa=…`: khách giữ riêng, mở là vào sửa ngay, mọi thay đổi tự lưu.
+   - **Link thiệp** `…/t/?id=…` để gửi khách mời (thêm `&khach=Tên` để hiện tên từng người).
+   - **Trang quản lý** `…/quan-ly/?id=…&khoa=…`: tạo link mời theo danh sách khách, xem ai xác nhận tham dự.
+4. Khách làm mất link: chọn dòng của thiệp trong trang tính `QuanLy` → menu **Thiệp cưới → Lấy lại link của thiệp đang chọn**.
+
+**Dữ liệu nằm ở đâu:**
+- Nội dung thiệp: cột `du_lieu` của trang tính `QuanLy`.
+- Ảnh, nhạc khách tải lên: Google Drive của bạn, thư mục `Thiep cuoi online/<mã thiệp>`, chế độ "ai có link đều xem được"
+  (cần thế để khách mời xem được ảnh). Ảnh được nén còn khoảng 100–300 KB trước khi tải lên.
+- Hết hạn lưu trữ: xoá dòng trong `QuanLy` (thiệp không mở được nữa) và xoá thư mục ảnh của thiệp trên Drive.
+
+**Giới hạn cần biết:**
+- Khi gửi link qua Zalo/Facebook, ảnh xem trước là ảnh chung của cửa hàng, không phải ảnh của từng cặp (Zalo không chạy
+  được trang để lấy ảnh riêng). Gói Cao cấp cần ảnh xem trước riêng thì bạn dựng thiệp theo mục 2.
+- Nhạc khách tải lên tối đa 10 MB, chỉ nhận .mp3/.m4a. Mỗi ảnh tối đa khoảng 4 MB sau khi nén.
+- Mã sửa là chìa khoá duy nhất để sửa thiệp: khách giữ riêng, đổi mã bằng cách sửa ô `khoa` của dòng đó.
 
 ---
 
@@ -173,21 +202,25 @@ Tên miền riêng (`thiephy.vn`, khoảng 300–750 nghìn đồng/năm) gắn 
 
 ---
 
-## 4. Cài máy chủ xác nhận tham dự và lưu bút (Google Sheets)
+## 4. Cài máy chủ (Google Sheets + Drive)
 
-Làm một lần cho cả cửa hàng, khoảng 10 phút, miễn phí.
+Dùng cho: xác nhận tham dự, sổ lưu bút, và khách tự làm thiệp online (mục 0). Làm một lần cho cả cửa hàng,
+khoảng 10 phút, miễn phí, không cần thẻ thanh toán.
 
 1. Vào <https://sheets.new> bằng tài khoản Google của cửa hàng, đặt tên `Thiep cuoi - Du lieu`.
 2. **Tiện ích mở rộng → Apps Script**. Xoá nội dung có sẵn, dán toàn bộ `apps-script/Code.gs`, bấm **Lưu**.
-3. Chọn hàm `caiDat` ở thanh trên → **Chạy** → cấp quyền cho tài khoản của bạn. Sheet có thêm 3 trang tính `QuanLy`, `RSVP`, `LuuBut`.
+   Nếu địa chỉ trang web không phải `https://dangthanh2021.github.io/DangThanh2026`, sửa dòng `DIA_CHI_WEB` ở đầu file.
+3. Chọn hàm `caiDat` ở thanh trên → **Chạy** → cấp quyền cho tài khoản của bạn (Google hỏi quyền Sheets và Drive;
+   bấm **Nâng cao → Đi tới … (không an toàn)** vì đây là mã của chính bạn). Sheet có thêm 3 trang tính `QuanLy`, `RSVP`,
+   `LuuBut`, Drive có thêm thư mục `Thiep cuoi online`. Tải lại trang Sheet để thấy menu **Thiệp cưới**.
 4. **Triển khai → Tùy chọn triển khai mới** → biểu tượng bánh răng → **Ứng dụng web**:
    - Thực thi với tư cách: **Tôi**
    - Người có quyền truy cập: **Bất kỳ ai**
 5. **Triển khai**, sao chép **URL ứng dụng web** (kết thúc bằng `/exec`), dán vào `apiUrl` trong `du-lieu/cau-hinh.json`.
-6. Kiểm tra: mở URL đó trên trình duyệt, thấy `{"ok":true,…}` là xong. Build và deploy lại trang web.
+6. Kiểm tra: mở URL đó trên trình duyệt, thấy `{"ok":true,…}` là xong. Đẩy code lên GitHub (`git push`), trang tự cập nhật.
 
-Khi sửa `Code.gs`: **Triển khai → Quản lý triển khai → biểu tượng bút → Phiên bản: Phiên bản mới → Triển khai**
-(giữ nguyên URL, không cần sửa trang web).
+Khi sửa `Code.gs`: dán mã mới, chạy lại `caiDat` (để thêm cột và quyền mới nếu có), rồi
+**Triển khai → Quản lý triển khai → biểu tượng bút → Phiên bản: Phiên bản mới → Triển khai** (giữ nguyên URL).
 
 Chưa có `apiUrl` thì thiệp chạy ở **chế độ thử**: xác nhận và lời chúc chỉ lưu trên trình duyệt đang mở, đủ để demo.
 

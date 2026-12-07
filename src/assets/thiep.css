@@ -780,3 +780,4 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 /* màu đặc biệt cho mẫu nền tối */
 [data-mau=dem-sao] .cac-the span, [data-mau=dem-sao] .buoc-so { background: rgba(255,255,255,.06); }
 [data-mau=dem-sao] .cac-the input:checked + span { color: #111d36; }
+.bao-tai { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--phu); font-size: 1rem; margin: 0; }

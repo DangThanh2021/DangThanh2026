@@ -516,8 +516,24 @@
   }
   var GIAM_CHUYEN_DONG = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* chỉ nhận link http(s) hoặc đường dẫn trong trang — chặn javascript:, data: … do khách nhập */
+  function urlAn(u) {
+    u = String(u == null ? '' : u).trim();
+    return /^https?:\/\//i.test(u) || /^\/(?!\/)/.test(u) ? u : '';
+  }
+  function lamSach(cfg) {
+    if (cfg.anh) { cfg.anh.bia = urlAn(cfg.anh.bia); cfg.anh.album = (cfg.anh.album || []).map(urlAn).filter(Boolean); }
+    (cfg.chuyenTinhYeu || []).forEach(function (c) { c.anh = urlAn(c.anh); });
+    (cfg.mungCuoi || []).forEach(function (m) { m.anhQR = urlAn(m.anhQR); });
+    (cfg.suKien || []).forEach(function (k) { k.banDo = urlAn(k.banDo); });
+    if (cfg.nhac) cfg.nhac.src = urlAn(cfg.nhac.src);
+    if (cfg.apiUrl) cfg.apiUrl = /^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.apiUrl) ? cfg.apiUrl : '';
+    return cfg;
+  }
+
   /* ---------- dựng trang ---------- */
   function dung(cfg) {
+    lamSach(cfg);
     cfgHienTai = cfg;
     var mau = MAU[cfg.mau] ? cfg.mau : 'song-hy';
     cfg.mau = mau;
@@ -799,6 +815,24 @@
 
   /* ---------- khởi động ---------- */
   var nguon = document.getElementById('du-lieu-thiep');
+  if (!nguon && !LA_XEM_TRUOC && qs.get('id')) taiOnline(qs.get('id'));
+  function taiOnline(id) { // thiệp khách tự làm ở /tao-thiep/, đọc từ máy chủ Apps Script
+    var app = document.getElementById('app'), url = apiUrl({});
+    function bao(s) { app.innerHTML = '<p class="bao-tai">' + esc(s) + '</p>'; }
+    if (!url) return bao('Trang thiệp chưa được kết nối máy chủ.');
+    bao('Đang mở thiệp…');
+    fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=thiep&id=' + encodeURIComponent(id))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok || !j.duLieu) throw new Error(j.loi);
+        var cfg = j.duLieu; cfg.id = id;
+        if (qs.get('mau') && MAU[qs.get('mau')]) cfg.mau = qs.get('mau');
+        dung(cfg);
+        var cs = cfg.chiaSe || {};
+        document.title = cs.tieuDe || document.title;
+      })
+      .catch(function () { bao('Không tìm thấy thiệp. Vui lòng kiểm tra lại đường link.'); });
+  }
   if (nguon) {
     try {
       var cfg = JSON.parse(nguon.textContent);

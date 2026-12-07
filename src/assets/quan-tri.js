@@ -84,6 +84,20 @@
   ];
 
   var duLieu = {}, idHienTai = '', coApi = false, dsNhac = [], form = $('form'), iframe = $('xem');
+  // Chế độ online (trang /tao-thiep/): khách tự làm thiệp, dữ liệu lưu qua Google Apps Script + Google Drive
+  var ONLINE = window.CHE_DO === 'online', API_WEB = ((window.CAU_HINH || {}).apiUrl || '').trim(), khoaSua = '';
+  if (ONLINE) SCHEMA = SCHEMA.filter(function (g) { return g.ma !== 'nang-cao'; });
+  function goiWeb(goi) {
+    return fetch(API_WEB, { method: 'POST', body: JSON.stringify(goi) }).then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.loi || 'Máy chủ báo lỗi.'); return j; });
+  }
+  function docWeb(thamSo) {
+    return fetch(API_WEB + (API_WEB.indexOf('?') < 0 ? '?' : '&') + thamSo).then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.loi || 'Máy chủ báo lỗi.'); return j; });
+  }
+  function base64(blob) {
+    return new Promise(function (ok, loi) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = loi; r.readAsDataURL(blob); });
+  }
 
   /* ---------- tiện ích ---------- */
   function lay(o, p) { return p.split('.').reduce(function (x, k) { return x == null ? undefined : x[k]; }, o); }
@@ -155,7 +169,7 @@
         return '<div class="ds-nhac">' + bai('', 'Không dùng nhạc nền', '') +
           (coTrongDs ? '' : bai(giaTri, giaTri.split('/').pop(), 'Nhạc riêng của thiệp')) +
           dsNhac.map(function (b) { return bai(b.duongDan, b.ten, b.kb ? Math.round(b.kb / 102.4) / 10 + ' MB · thư viện' : 'thư viện'); }).join('') + '</div>' +
-          '<div class="hang-nut" style="justify-content:flex-start"><button type="button" class="nut nut-nho" id="nut-tai-nhac"' + (coApi ? '' : ' disabled') + '>Tải nhạc mới lên thư viện</button>' +
+          '<div class="hang-nut" style="justify-content:flex-start"><button type="button" class="nut nut-nho" id="nut-tai-nhac"' + (coApi || ONLINE ? '' : ' disabled') + '>' + (ONLINE ? 'Tải nhạc của bạn lên (.mp3, tối đa 10 MB)' : 'Tải nhạc mới lên thư viện') + '</button>' +
           '<span class="tien-trinh" id="tien-trinh-nhac"></span></div><p class="goi-y">Nhạc trong thư viện dùng lại được cho mọi thiệp. Chỉ bài đang được chọn mới được đưa lên mạng.</p>';
     }
     var o;
@@ -266,7 +280,7 @@
     });
   }
   function canMaThiep() {
-    if (!coApi) { alert('Cần chạy npm run dev trên máy để tải ảnh, nhạc lên.'); return false; }
+    if (!coApi && !ONLINE) { alert('Cần chạy npm run dev trên máy để tải ảnh, nhạc lên.'); return false; }
     if (!idHienTai) { alert('Hãy tạo thiệp mới trước khi tải ảnh.'); return false; }
     return true;
   }
@@ -281,6 +295,9 @@
     }).catch(function (e) { throw new Error(e.message && e.message.indexOf('HEIC') >= 0 ? e.message : 'Không đọc được ảnh ' + file.name + '.'); });
   }
   function guiFile(blob, ten) {
+    if (ONLINE) return base64(blob).then(function (b) {
+      return goiWeb({ loai: 'taiFile', id: idHienTai, khoa: khoaSua, ten: ten.replace(/\.[^.]+$/, ''), kieu: blob.type || 'image/jpeg', base64: b });
+    }).then(function (j) { return j.url; });
     return api('/api/tai-len?id=' + encodeURIComponent(idHienTai) + '&ten=' + encodeURIComponent(ten), { method: 'POST', body: blob }).then(function (j) { return j.duongDan; });
   }
   function taiAnhVao(ten, file, tien, qr) {
@@ -320,6 +337,7 @@
     b.textContent = '❚❚';
   }
   function taiDsNhac() {
+    if (ONLINE) { dsNhac = [{ ten: 'Nhạc demo (không lời)', duongDan: '/assets/demo/nhac-demo.wav' }]; return Promise.resolve(); }
     if (!coApi) return Promise.resolve();
     return api('/api/nhac').then(function (j) { dsNhac = j.ds; }).catch(function () {});
   }
@@ -328,6 +346,14 @@
       var f = fs[0]; if (!f) return;
       if (f.size > 25e6) return alert('File nhạc lớn hơn 25 MB. Hãy dùng file mp3 nhỏ hơn.');
       var tt = $('tien-trinh-nhac'); tt.textContent = 'Đang tải lên…';
+      if (ONLINE) {
+        if (f.size > 10e6) { tt.textContent = 'Nhạc tối đa 10 MB.'; return; }
+        var kieu = /\.m4a$/i.test(f.name) ? 'audio/mp4' : 'audio/mpeg';
+        if (!/\.(mp3|m4a)$/i.test(f.name)) { tt.textContent = 'Chỉ nhận file .mp3 hoặc .m4a.'; return; }
+        guiFile(new Blob([f], { type: kieu }), 'nhac-' + f.name).then(function (url) { dat(duLieu, 'nhac.src', url); dungForm(); thayDoi(); })
+          .catch(function (e) { tt.textContent = e.message; });
+        return;
+      }
       api('/api/nhac?ten=' + encodeURIComponent(f.name), { method: 'POST', body: f })
         .then(function (j) { dat(duLieu, 'nhac.src', j.duongDan); return taiDsNhac(); })
         .then(function () { dungForm(); thayDoi(); })
@@ -341,6 +367,7 @@
     if (!bia) return alert('Hãy tải ảnh bìa trước.');
     if (!canMaThiep()) return;
     var img = new Image();
+    if (/^https?:/i.test(bia)) img.crossOrigin = 'anonymous';
     img.onload = function () {
       document.fonts.load("600 64px 'Playfair Display'").then(function () {
         var c = document.createElement('canvas'); c.width = 1200; c.height = 630; var g = c.getContext('2d');
@@ -355,6 +382,7 @@
         if (sk && /^\d{4}-\d{2}-\d{2}/.test(sk.thoiGian || '')) { var m = sk.thoiGian.split('T')[0].split('-'); ngay = ' · ' + m[2] + '.' + m[1] + '.' + m[0]; }
         g.font = "500 28px 'Be Vietnam Pro', sans-serif"; g.fillStyle = '#ffeedd';
         g.fillText('Trân trọng kính mời' + ngay, 600, 545);
+        try { c.toBlob(function () {}, 'image/jpeg'); } catch (er) { alert('Không tạo được ảnh chia sẻ từ ảnh bìa này. Hãy tải lại ảnh bìa rồi thử lại.'); return; }
         c.toBlob(function (blob) {
           guiFile(blob, tenNgauNhien('chia-se', '.jpg')).then(function (d) {
             dat(duLieu, 'chiaSe.anh', d);
@@ -377,13 +405,13 @@
   }
   function thayDoi() {
     clearTimeout(henXem); henXem = setTimeout(guiXem, 200);
-    if (!coApi || !idHienTai) return;
+    if ((!coApi && !ONLINE) || !idHienTai) return;
     trangThai('Đang chờ lưu…');
     clearTimeout(henLuu); henLuu = setTimeout(luu, 800);
   }
   function luu() {
     var d = JSON.parse(JSON.stringify(duLieu)); d.id = idHienTai;
-    return api('/api/thiep/' + idHienTai, { method: 'PUT', body: JSON.stringify(d) })
+    return (ONLINE ? goiWeb({ loai: 'luuThiep', id: idHienTai, khoa: khoaSua, duLieu: d }) : api('/api/thiep/' + idHienTai, { method: 'PUT', body: JSON.stringify(d) }))
       .then(function () {
         trangThai('Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
         setTimeout(xemCanhBao, 900);
@@ -391,6 +419,7 @@
       .catch(function (e) { trangThai('Chưa lưu được: ' + e.message, true); });
   }
   function xemCanhBao() {
+    if (ONLINE) return;
     api('/api/thong-tin').then(function (j) {
       var ds = (j.canhBao || []).filter(function (c) { return c.indexOf(idHienTai + '.json:') === 0; });
       var ul = $('canh-bao'); ul.hidden = !ds.length;
@@ -509,6 +538,7 @@
   }
 
   /* ---------- khởi động ---------- */
+  if (ONLINE) { khoiDongOnline(); return; }
   api('/api/thong-tin').then(function () { coApi = true; }).catch(function () { coApi = false; })
     .then(function () {
       $('bao-khong-api').hidden = coApi;
@@ -526,4 +556,29 @@
         moHopMoi(null);
       });
     });
+  function khoiDongOnline() {
+    var qs = new URLSearchParams(location.search), hop = $('hop-vao'), fv = $('form-vao');
+    var id = (qs.get('id') || '').trim(), khoa = (qs.get('khoa') || '').trim();
+    if (id && !khoa) { try { khoa = localStorage.getItem('tao-thiep:' + id) || ''; } catch (e) {} }
+    if (!API_WEB) { $('bao-khong-api').hidden = false; return; }
+    function vao(id, khoa) {
+      $('loi-vao').textContent = 'Đang mở thiệp…';
+      return docWeb('action=kiemtra&id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa))
+        .then(function () { return docWeb('action=thiep&id=' + encodeURIComponent(id)); })
+        .then(function (j) {
+          idHienTai = id; khoaSua = khoa; duLieu = j.duLieu || {}; delete duLieu.id;
+          try { localStorage.setItem('tao-thiep:' + id, khoa); } catch (e) {}
+          history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(id)); // không để mã sửa trên thanh địa chỉ
+          if (hop.open) hop.close();
+          var xem = '/t/?id=' + encodeURIComponent(id);
+          $('mo-thiep').href = xem;
+          $('link-ql').href = '/quan-ly/?id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa);
+          $('link-dt').innerHTML = 'Link thiệp: <a href="' + xem + '" target="_blank" rel="noopener">' + esc(location.origin + xem) + '</a>';
+          return taiDsNhac().then(function () { dungForm(); guiXem(); trangThai('Đã mở thiệp ' + id); });
+        })
+        .catch(function (e) { if (!hop.open) hop.showModal(); $('loi-vao').textContent = e.message; });
+    }
+    fv.addEventListener('submit', function (e) { e.preventDefault(); vao(fv.ma.value.trim(), fv.khoa.value.trim()); });
+    if (id && khoa) vao(id, khoa); else { fv.ma.value = id; hop.showModal(); }
+  }
 })();
