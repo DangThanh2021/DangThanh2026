@@ -576,9 +576,38 @@
           $('link-dt').innerHTML = 'Link thiệp: <a href="' + xem + '" target="_blank" rel="noopener">' + esc(location.origin + xem) + '</a>';
           return taiDsNhac().then(function () { dungForm(); guiXem(); trangThai('Đã mở thiệp ' + id); });
         })
-        .catch(function (e) { if (!hop.open) hop.showModal(); $('loi-vao').textContent = e.message; });
+        .catch(function (e) { if (!hop.open) hop.showModal(); hop.querySelector('[data-vao="mo"]').click(); $('loi-vao').textContent = e.message; });
     }
     fv.addEventListener('submit', function (e) { e.preventDefault(); vao(fv.ma.value.trim(), fv.khoa.value.trim()); });
-    if (id && khoa) vao(id, khoa); else { fv.ma.value = id; hop.showModal(); }
+    // tab Tạo thiệp mới / Sửa thiệp đã tạo
+    function chonTab(t) {
+      hop.querySelectorAll('[data-vao]').forEach(function (b) { b.classList.toggle('dang', b.dataset.vao === t); });
+      $('form-tao').hidden = t !== 'tao'; fv.hidden = t !== 'mo';
+    }
+    hop.querySelectorAll('[data-vao]').forEach(function (b) { b.onclick = function () { chonTab(b.dataset.vao); }; });
+    var zalo = String((window.CAU_HINH || {}).zalo || '').replace(/\D/g, '');
+    $('lien-he').href = zalo ? 'https://zalo.me/' + zalo : '/';
+    var ft = $('form-tao');
+    ft.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nut = ft.querySelector('button.nut-chinh'); nut.disabled = true; $('loi-tao').textContent = 'Đang tạo thiệp…';
+      goiWeb({ loai: 'taoThiep', chuRe: ft.chuRe.value.trim(), coDau: ft.coDau.value.trim(), maCuaHang: ft.maCuaHang.value.trim() })
+        .then(function (j) {
+          var goc = location.origin + location.pathname.replace(/tao-thiep\/?$/, '');
+          $('link-sua').value = location.origin + location.pathname + '?id=' + encodeURIComponent(j.id) + '&khoa=' + encodeURIComponent(j.khoa);
+          $('link-xem').value = goc + 't/?id=' + encodeURIComponent(j.id);
+          try { localStorage.setItem('tao-thiep:' + j.id, j.khoa); } catch (er) {}
+          hop.close(); $('hop-luu-link').showModal();
+          $('bat-dau').onclick = function () { $('hop-luu-link').close(); vao(j.id, j.khoa); };
+        })
+        .catch(function (er) { $('loi-tao').textContent = er.message; })
+        .then(function () { nut.disabled = false; });
+    });
+    $('chep-link').onclick = function () {
+      var b = this, txt = 'Link sửa thiệp (giữ riêng): ' + $('link-sua').value + '\nLink thiệp gửi khách mời: ' + $('link-xem').value;
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { b.textContent = 'Đã sao chép'; }, function () { $('link-sua').select(); });
+    };
+    if (id && khoa) vao(id, khoa);
+    else { fv.ma.value = id; chonTab(id ? 'mo' : 'tao'); hop.showModal(); }
   }
 })();

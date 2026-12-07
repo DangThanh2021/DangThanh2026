@@ -18,7 +18,16 @@ Tài liệu cho người bán thiệp. Đọc một lần mục 1–4, sau đó 
 Khách tự chọn mẫu, tải ảnh, chọn nhạc, điền thông tin ngay trên điện thoại hoặc máy tính, không cần bạn soạn hộ.
 Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheets--drive).
 
-**Mỗi đơn hàng (1 phút):**
+**Cách A — khách tự tạo bằng mã cửa hàng (bạn không phải làm gì thêm):**
+1. Đặt mã một lần: Google Sheet → menu **Thiệp cưới → Đặt mã cửa hàng**. Nên dùng mã dài, khó đoán (không dùng số
+   điện thoại hay ngày sinh vì các số này hiện công khai), đổi định kỳ. Để trống để tắt.
+2. Khách chuyển khoản xong, bạn gửi mã cửa hàng qua Zalo.
+3. Khách vào **Tạo thiệp ngay** trên trang bán hàng (`…/tao-thiep/`), nhập tên cô dâu chú rể và mã cửa hàng →
+   trang hiện link sửa thiệp và link thiệp gửi khách mời; khách lưu lại link sửa rồi bắt đầu làm thiệp.
+4. Chống dò mã: nhập sai 10 lần thì việc tạo thiệp tạm khoá 30 phút (với mọi người); tối đa 30 thiệp mới mỗi giờ.
+   Ai có mã đều tạo được thiệp, nên khi nghi lộ mã thì đổi mã ngay; xem thiệp mới trong trang tính `QuanLy`.
+
+**Cách B — bạn tạo hộ (1 phút):**
 1. Khách chuyển khoản.
 2. Mở Google Sheet của cửa hàng → menu **Thiệp cưới → Tạo thiệp cho khách** → nhập tên chú rể, tên cô dâu.
 3. Hộp thoại hiện sẵn tin nhắn gồm 3 link. Sao chép, gửi khách qua Zalo:

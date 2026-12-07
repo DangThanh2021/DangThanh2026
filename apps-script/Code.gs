@@ -13,6 +13,8 @@
  *   LuuBut : thoi_gian | id | ten | loi_chuc | hien  (đặt cột "hien" = FALSE để ẩn lời chúc khỏi thiệp)
  *
  * Tạo thiệp cho khách: mở Google Sheet → menu "Thiệp cưới" → "Tạo thiệp cho khách".
+ * Hoặc khách tự tạo ở trang /tao-thiep/ bằng MÃ CỬA HÀNG: đặt mã qua menu "Thiệp cưới" → "Đặt mã cửa hàng".
+ * Mã cửa hàng lưu trong Script Properties (không nằm trong mã nguồn công khai).
  */
 
 // ĐỊA CHỈ TRANG WEB CỦA BẠN (không có dấu / ở cuối) — dùng để tạo link gửi khách
@@ -42,6 +44,8 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Thiệp cưới')
     .addItem('Tạo thiệp cho khách', 'taoThiepChoKhach')
     .addItem('Lấy lại link của thiệp đang chọn', 'layLinkDongDangChon')
+    .addSeparator()
+    .addItem('Đặt mã cửa hàng (để khách tự tạo thiệp)', 'datMaCuaHang')
     .addToUi();
 }
 
@@ -53,13 +57,51 @@ function taoThiepChoKhach() {
   if (r2.getSelectedButton() !== ui.Button.OK) return;
   var chuRe = cat(r1.getResponseText(), 40), coDau = cat(r2.getResponseText(), 40);
   if (!chuRe || !coDau) { ui.alert('Cần nhập đủ tên chú rể và cô dâu.'); return; }
+  var t = taoThiep(chuRe, coDau, 'song-hy');
+  hienLink(t.id, t.khoa);
+}
+
+function taoThiep(chuRe, coDau, mau) {
   var ds = dsThiep(), id;
   do { id = khongDau(chuRe + ' ' + coDau).slice(0, 40) + '-' + Math.floor(1000 + Math.random() * 9000); } while (ds.hasOwnProperty(id));
   var khoa = maNgauNhien(10);
-  var duLieu = { id: id, mau: 'song-hy', chuRe: { ten: chuRe }, coDau: { ten: coDau },
+  var duLieu = { id: id, mau: /^[a-z-]{2,20}$/.test(mau || '') ? mau : 'song-hy', chuRe: { ten: chuRe }, coDau: { ten: coDau },
     suKien: [{ ten: 'Tiệc cưới', thoiGian: '', diaDiem: '', diaChi: '', chinh: true }], rsvp: { bat: true }, luuBut: { bat: true } };
-  trang(TAB.QL).appendRow([id, khoa, chuRe + ' & ' + coDau, new Date(), JSON.stringify(duLieu), new Date()]);
-  hienLink(id, khoa);
+  trang(TAB.QL).appendRow([id, khoa, chongCongThuc(chuRe + ' & ' + coDau), new Date(), JSON.stringify(duLieu), new Date()]);
+  return { id: id, khoa: khoa };
+}
+
+function datMaCuaHang() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt('Đặt mã cửa hàng', 'Khách nhập đúng mã này ở trang /tao-thiep/ mới tạo được thiệp mới (4–30 ký tự).\n' +
+    'Nên dùng mã dài, khó đoán và đổi định kỳ. Để trống rồi bấm OK để tắt việc khách tự tạo thiệp.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var ma = String(r.getResponseText() || '').trim(), pr = PropertiesService.getScriptProperties();
+  if (!ma) { pr.deleteProperty('MA_CUA_HANG'); ui.alert('Đã tắt việc khách tự tạo thiệp.'); return; }
+  if (ma.length < 4 || ma.length > 30) { ui.alert('Mã phải dài từ 4 đến 30 ký tự.'); return; }
+  pr.setProperty('MA_CUA_HANG', ma);
+  ui.alert('Đã đặt mã cửa hàng. Khách tạo thiệp tại ' + DIA_CHI_WEB + '/tao-thiep/');
+}
+
+/* khách tự tạo thiệp bằng mã cửa hàng — có giới hạn chống dò mã */
+function khachTaoThiep(d) {
+  var bo = CacheService.getScriptCache(), sai = parseInt(bo.get('sai-ma') || '0', 10);
+  if (sai >= 10) return { ok: false, loi: 'Nhập sai mã quá nhiều lần. Vui lòng thử lại sau 30 phút.' };
+  var ma = PropertiesService.getScriptProperties().getProperty('MA_CUA_HANG');
+  if (!ma) return { ok: false, loi: 'Cửa hàng chưa mở việc tự tạo thiệp. Vui lòng liên hệ cửa hàng.' };
+  if (String(d.maCuaHang || '').trim() !== ma) {
+    bo.put('sai-ma', String(sai + 1), 1800);
+    Utilities.sleep(800);
+    return { ok: false, loi: 'Mã cửa hàng không đúng.' };
+  }
+  var soTao = parseInt(bo.get('so-tao') || '0', 10);
+  if (soTao >= 30) return { ok: false, loi: 'Đã tạo quá nhiều thiệp trong giờ này. Vui lòng thử lại sau.' };
+  var chuRe = cat(d.chuRe, 40), coDau = cat(d.coDau, 40);
+  if (!chuRe || !coDau) return { ok: false, loi: 'Cần nhập tên chú rể và cô dâu.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { var t = taoThiep(chuRe, coDau, cat(d.mau, 20)); } finally { lock.releaseLock(); }
+  bo.put('so-tao', String(soTao + 1), 3600);
+  return { ok: true, id: t.id, khoa: t.khoa };
 }
 
 function layLinkDongDangChon() {
@@ -128,6 +170,7 @@ function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents);
     var id = cat(d.id, 60);
+    if (d.loai === 'taoThiep') return traVe(khachTaoThiep(d));
     if (d.loai === 'luuThiep' || d.loai === 'taiFile') return traVe(xuLyThiep(d, id));
     if (!dsThiep().hasOwnProperty(id)) return traVe({ ok: false, loi: 'Thiệp không tồn tại.' });
     var lock = LockService.getScriptLock(); lock.waitLock(10000);

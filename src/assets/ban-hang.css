@@ -70,3 +70,5 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); text-align: center; }
 #hoi-dap details p { margin: 10px 0 0; color: var(--phu); }
 .chan-trang { text-align: center; padding: 30px 16px 40px; color: var(--phu); font-size: .9rem; border-top: 1px solid var(--vien); }
 .chan-trang p { margin: 4px 0; }
+.tu-lam { margin: 0 auto 22px; max-width: 760px; background: var(--giay); border: 1px solid var(--vien); border-radius: 18px; padding: 18px 20px; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.tu-lam p { margin: 0; flex: 1 1 320px; color: var(--phu); }
