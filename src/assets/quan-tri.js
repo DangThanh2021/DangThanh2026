@@ -17,6 +17,8 @@
       { p: 'hieuUng.lapLai', n: 'Chạy lại khi kéo lên', moTa: 'Phần đã xem hiện lại hiệu ứng', loai: 'tich', macDinh: true },
       { p: 'hieuUng.banTim', n: 'Bung tim', moTa: 'Khi mở thiệp và khi gửi xác nhận', loai: 'tich', macDinh: true },
       { muc: 'Giao diện' },
+      { p: 'giaoDien.anhDau', n: 'Ảnh đầu thiệp', moTa: 'Trình chiếu ảnh bìa và ảnh album', loai: 'chon-the', macDinh: 'mot', ds: [['mot', 'Một ảnh'], ['mo-dan', 'Mờ dần'], ['ken-burns', 'Phóng chậm'], ['truot', 'Trượt ngang'], ['mo-rem', 'Mở rèm'], ['phong-to', 'Thu nhỏ dần'], ['tron', 'Mở vòng tròn']] },
+      { p: 'giaoDien.tocDoAnhDau', n: 'Tốc độ chuyển ảnh', loai: 'chon-the', macDinh: 'vua', ds: [['nhanh', 'Nhanh'], ['vua', 'Vừa'], ['cham', 'Chậm']] },
       { p: 'giaoDien.album', n: 'Kiểu album ảnh', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['luoi', 'Lưới ảnh'], ['xoay-3d', 'Xoay 3D'], ['truot', 'Trượt từng ảnh'], ['polaroid', 'Ảnh polaroid'], ['phim', 'Cuộn phim'], ['so-le', 'Lưới so le']] },
       { p: 'giaoDien.fontTen', n: 'Phông chữ tên, tiêu đề', moTa: 'Đủ dấu tiếng Việt', loai: 'chon-the', macDinh: '', phong: 'ten', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_TEN_DS || {}).map(function (k) { return [k, window.FONT_TEN_DS[k]]; })) },
       { p: 'giaoDien.fontChu', n: 'Phông chữ nội dung', moTa: 'Đủ dấu tiếng Việt', loai: 'chon-the', macDinh: '', phong: 'chu', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_CHU_DS || {}).map(function (k) { return [k, window.FONT_CHU_DS[k]]; })) },

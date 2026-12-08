@@ -895,3 +895,31 @@ html[data-mau=mai-lan] body { background: radial-gradient(circle at 50% 0, #6a14
 [data-mau=mai-lan] .tg-anh { background: #fff; }
 @media (min-width: 600px) { .vk-khung { width: min(60%, 380px); } .ml-khung { width: min(58%, 380px); } .ml-dau { top: 22px; } }
 @media (prefers-reduced-motion: reduce) { .vk-mo { animation: none; } }
+
+/* ---------- Trình chiếu ảnh đầu thiệp ---------- */
+.tc { position: absolute; overflow: hidden; pointer-events: none; isolation: isolate; }
+.tc-o { position: absolute; inset: 0; opacity: 0; z-index: 0; }
+.tc-o.vua { opacity: 1; z-index: 1; }
+.tc-o.hien { opacity: 1; z-index: 2; }
+.tc-o img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--tc-op, 50% 50%); }
+.tc-cham { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; display: flex; justify-content: center; gap: 6px; }
+.tc-cham i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 0 3px rgba(0,0,0,.35); transition: width .4s, background .4s; }
+.tc-cham i.hien { width: 18px; border-radius: 3px; background: #fff; }
+.tc-mo-dan .tc-o.hien { animation: tc-mo 1.3s ease both; }
+.tc-ken-burns .tc-o.hien { animation: tc-mo 1.6s ease both; }
+.tc-ken-burns .tc-o.hien img, .tc-ken-burns .tc-o.vua img { animation: tc-kb calc(var(--tc-ms) + 1.8s) linear both; }
+.tc-ken-burns .tc-o:nth-child(even) img { transform-origin: 20% 30%; } .tc-ken-burns .tc-o:nth-child(odd) img { transform-origin: 80% 60%; }
+.tc-truot .tc-o.hien { animation: tc-vao .9s cubic-bezier(.65,0,.25,1) both; }
+.tc-truot .tc-o.vua { animation: tc-ra .9s cubic-bezier(.65,0,.25,1) both; }
+.tc-mo-rem .tc-o.hien { animation: tc-rem 1.1s cubic-bezier(.65,0,.25,1) both; }
+.tc-phong-to .tc-o.hien { animation: tc-to 1.3s cubic-bezier(.2,.7,.2,1) both; }
+.tc-tron .tc-o.hien { animation: tc-tron 1.2s cubic-bezier(.65,0,.25,1) both; }
+@keyframes tc-mo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tc-kb { from { transform: scale(1); } to { transform: scale(1.14); } }
+@keyframes tc-vao { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes tc-ra { from { transform: none; } to { transform: translateX(-35%); } }
+@keyframes tc-rem { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes tc-to { from { opacity: 0; transform: scale(1.25); } to { opacity: 1; transform: none; } }
+@keyframes tc-tron { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+[data-cuon]:not([data-cuon=khong]) .dau-anh .tc { animation: hien-anh 1.6s ease both; }
+@media (prefers-reduced-motion: reduce) { .tc .tc-o, .tc img { animation: none !important; } }
