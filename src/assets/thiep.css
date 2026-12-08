@@ -847,7 +847,7 @@ html[data-mau=vuon-kinh] body { background: radial-gradient(circle at 15% 20%, #
 [data-mau=vuon-kinh] .bia-ten em, [data-mau=vuon-kinh] .dau-ten em { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: .5em; color: var(--nhan2); }
 [data-mau=vuon-kinh] .bia-nhan, [data-mau=vuon-kinh] .dau-nhan { letter-spacing: .3em; color: var(--nhan); }
 [data-mau=vuon-kinh] .nut-mo { background: var(--nhan); border-color: var(--nhan); color: #fff; border-radius: 999px; padding-inline: 30px; }
-.dau-vk { padding: 34px 0 0; background: linear-gradient(#eef3e8, var(--giay) 70%); }
+.dau-vk { padding: 34px 0 0; background: linear-gradient(rgba(232,240,226,.7), transparent 70%); }
 .vk-khung { position: relative; width: min(74%, 340px); aspect-ratio: 3 / 4; margin: 18px auto 0; }
 .vk-khung img, .vk-trong { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50% 50% 6px 6px / 37.5% 37.5% 6px 6px; background: #dfe8d6; }
 .khung-vom { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -881,7 +881,7 @@ html[data-mau=mai-lan] body { background: radial-gradient(circle at 50% 0, #6a14
 [data-mau=mai-lan] .bia-ten, [data-mau=mai-lan] .dau-ten { font-weight: 400; }
 [data-mau=mai-lan] .bia-ten em, [data-mau=mai-lan] .dau-ten em { font-family: 'Noto Serif Display', serif; font-style: italic; font-size: .45em; color: var(--nhan2); }
 [data-mau=mai-lan] .nut-mo { background: var(--nhan); border-color: var(--nhan); color: #fff4dc; padding-inline: 32px; border-radius: 999px; }
-.dau-ml { padding: 40px 0 0; background: linear-gradient(#f4e6d8, var(--giay) 60%); }
+.dau-ml { padding: 40px 0 0; background: linear-gradient(rgba(244,230,216,.75), transparent 60%); }
 .ml-khung { position: relative; width: min(76%, 360px); aspect-ratio: 4 / 5; margin: 6px auto 0; padding: 8px; background: #fff; border: 1px solid var(--nhan2); border-radius: 4px; box-shadow: 0 20px 40px -24px rgba(70,10,20,.6); }
 .ml-khung::before { content: ''; position: absolute; inset: -9px; border: 1px solid rgba(195,154,87,.55); border-radius: 6px; pointer-events: none; }
 .ml-khung img, .ml-trong { width: 100%; height: 100%; object-fit: cover; display: block; background: #ecd9cf; }
@@ -930,3 +930,10 @@ html[data-mau=mai-lan] body { background: radial-gradient(circle at 50% 0, #6a14
 @media (min-width: 600px) {
   [data-mau=song-hy] .the-sk h4, [data-mau=song-hac] .the-sk h4 { margin: -30px -24px 16px; }
 }
+
+/* ---------- Hoạ tiết nền mờ (ảnh SVG do thiep.js tạo theo từng mẫu) ---------- */
+.thiep { isolation: isolate; }
+.thiep::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--nen-giay, none) 0 0 / 420px 420px repeat; }
+.bia-nen::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--nen-bia, none) 0 0 / 420px 420px repeat; }
+.cuoi { position: relative; isolation: isolate; }
+.cuoi::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--nen-cuoi, none) 0 0 / 420px 420px repeat; }

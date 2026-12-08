@@ -694,6 +694,7 @@
     goc.style.fontSize = { nho: '93.75%', lon: '109%' }[hu.coChu] || '';
     if (hu.fontTen) goc.style.setProperty('--font-ten', FONT_TEN[hu.fontTen][0]); else goc.style.removeProperty('--font-ten');
     if (hu.fontChu) goc.style.setProperty('--font-chu', FONT_CHU[hu.fontChu][0]); else goc.style.removeProperty('--font-chu');
+    datNen(mau);
     napFont(mau, [hu.fontTen && FONT_TEN[hu.fontTen][1], hu.fontChu && FONT_CHU[hu.fontChu][1]]);
     if (!LA_XEM_TRUOC) document.title = 'Thiệp mời cưới ' + cfg.chuRe.ten + ' & ' + cfg.coDau.ten;
     var khach = tenKhach();
@@ -708,6 +709,89 @@
     ganSuKien(cfg);
     hieuUngCuon(hu);
     hieuUngBay(hu);
+  }
+
+
+  /* ---------- Hoạ tiết nền mờ cho từng mẫu (vẽ bằng SVG, lặp thành ô) ---------- */
+  var HOA_TIET = {
+    la: function () {
+      var h = '<path d="M-46 46C-18 20 8 -6 46 -46"/>';
+      [[-30, 30, -20], [-14, 14, 160], [2, -2, -25], [18, -18, 155], [32, -32, -30]].forEach(function (p) {
+        h += '<path transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ')" d="M0 0C6 -9 20 -9 28 0C20 9 6 9 0 0ZM0 0H22"/>';
+      });
+      return h;
+    },
+    hoa5: function () {
+      var h = '';
+      for (var i = 0; i < 5; i++) h += '<ellipse cy="-9" rx="5.5" ry="9" transform="rotate(' + i * 72 + ')"/>';
+      return h + '<circle r="3"/>';
+    },
+    may: function () {
+      return '<path d="M-34 10C-42 10 -42 -2 -34 -2C-36 -14 -20 -18 -14 -8C-10 -22 12 -22 14 -8C22 -16 36 -8 32 2C42 2 42 10 34 10Z"/>' +
+        '<path d="M-14 -8C-14 -2 -6 0 -4 -4C-2 -8 -8 -10 -10 -6M14 -8C12 -2 20 2 22 -3"/>';
+    },
+    hy: function () { return '<text text-anchor="middle" dominant-baseline="central" font-size="30" font-family="serif" stroke="none" fill="currentColor">囍</text>'; },
+    sao: function () { return '<path d="M0 -9L2 -2L9 0L2 2L0 9L-2 2L-9 0L-2 -2Z" fill="currentColor"/><circle cx="22" cy="14" r="1.4" fill="currentColor"/><circle cx="-18" cy="20" r="1" fill="currentColor"/>'; },
+    mai: function () {
+      var h = '<path d="M-60 40C-30 30 -10 10 10 4S44 -10 60 -36M-20 22C-22 6 -16 -8 -4 -18M24 -2C34 6 44 8 56 6"/>';
+      [[10, 4], [-4, -18], [56, 6], [-36, 30], [44, -22]].forEach(function (p, i) {
+        h += '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + (i % 2 ? .7 : .9) + ')">';
+        for (var k = 0; k < 5; k++) h += '<circle cy="-5" r="4" transform="rotate(' + k * 72 + ')"/>';
+        h += '</g>';
+      });
+      [[-46, 20], [30, -16], [-10, 10], [62, -40], [-28, 2], [36, 10]].forEach(function (p) { h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2" fill="currentColor"/>'; });
+      return h;
+    },
+    chuong: function () {
+      var h = '<path d="M-30 40C-28 0 -6 -26 30 -34"/>';
+      [[-24, 8], [-12, -10], [4, -22], [20, -30]].forEach(function (p) {
+        h += '<path d="M' + p[0] + ' ' + p[1] + 'v6"/><path transform="translate(' + p[0] + ' ' + (p[1] + 6) + ')" d="M-5 8C-5 2 -3 0 0 0S5 2 5 8C3 6 1 9 0 7C-1 9 -3 6 -5 8Z"/>';
+      });
+      return h + '<path d="M-30 40C-40 20 -40 0 -32 -14C-24 6 -24 24 -30 40Z"/>';
+    },
+    hong: function () {
+      return '<path d="M0 0m-3 0a3 3 0 1 1 6 0a6 6 0 1 1 -11 0a9 9 0 1 1 17 0a12 12 0 1 1 -23 1"/><path d="M8 12C16 22 26 26 36 24M16 18C20 12 28 12 30 16C26 20 20 20 16 18Z"/>';
+    },
+    'hinh-hoc': function () { return '<path d="M-40 -40L40 40M-40 0L0 40M0 -40L40 0"/><circle r="2.2" fill="currentColor"/>'; },
+    luoi: function () {
+      return '<path d="M0 -24L24 0L0 24L-24 0Z"/><path d="M0 -8C4 -4 4 4 0 8C-4 4 -4 -4 0 -8ZM-8 0C-4 -4 4 -4 8 0C4 4 -4 4 -8 0Z"/>';
+    },
+    chi: function () { return '<path d="M-60 10C-40 -10 -20 30 0 10S40 -10 60 10"/><path d="M0 10m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M0 15v10"/>'; }
+  };
+  var NEN_MAU = {
+    'song-hy': { m: ['may', 'hy'], c: '#c9962f', o: .12, bia: ['#f2c25b', .1], cuoi: ['#f2c25b', .12] },
+    'toi-gian': { m: ['la'], c: '#8c8c8c', o: .06 },
+    'hoa-pastel': { m: ['hoa5', 'la'], c: '#e08aa8', o: .14 },
+    'co-dien': { m: ['luoi'], c: '#8a6a40', o: .09, bia: ['#8a6a40', .08] },
+    'hien-dai': { m: ['hinh-hoc'], c: '#c2522d', o: .07, bia: ['#ffffff', .05], cuoi: ['#ffffff', .06] },
+    'han-quoc': { m: ['la', 'hoa5'], c: '#b0948a', o: .09, bia: ['#b0948a', .08] },
+    'vuon-xanh': { m: ['la'], c: '#6f8a5f', o: .11, bia: ['#6f8a5f', .1] },
+    'dem-sao': { m: ['sao'], c: '#e8d9a8', o: .16, bia: ['#e8d9a8', .14] },
+    'linh-lan': { m: ['chuong', 'la'], c: '#6f8a5f', o: .1, bia: ['#4f6b45', .09] },
+    'do-do': { m: ['hong', 'la'], c: '#6e1423', o: .07, bia: ['#f6e7d8', .07] },
+    'xanh-reu': { m: ['la'], c: '#35573f', o: .08, bia: ['#fdf6e8', .07], cuoi: ['#fdf6e8', .07] },
+    'song-hac': { m: ['may'], c: '#c99a3e', o: .13, bia: ['#f2c25b', .1], cuoi: ['#ffe3a3', .1] },
+    'to-duyen': { m: ['chi', 'hoa5'], c: '#b8202c', o: .07, bia: ['#b8202c', .06] },
+    'vuon-kinh': { m: ['la', 'hoa5'], c: '#3e5b3b', o: .08, bia: ['#ffffff', .16] },
+    'mai-lan': { m: ['mai'], c: '#7d1a2e', o: .08, bia: ['#e2bf78', .09], cuoi: ['#e2bf78', .1] }
+  };
+  /* 6 vị trí rải đều trong ô 320×320, mỗi vị trí một hoạ tiết xoay khác nhau */
+  var VI_TRI_NEN = [[70, 60, -15, 1.25], [230, 40, 30, 1], [160, 150, 70, 1.4], [40, 220, 160, 1.05], [270, 230, -60, 1.25], [150, 290, 20, .95]];
+  function anhNen(mau, mauVe, doMo) {
+    var cf = NEN_MAU[mau]; if (!cf) return '';
+    var nd = VI_TRI_NEN.map(function (p, i) {
+      return '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ') scale(' + p[3] + ')">' + HOA_TIET[cf.m[i % cf.m.length]]() + '</g>';
+    }).join('');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 320 320" color="' + mauVe + '"><g fill="none" stroke="' + mauVe + '" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" opacity="' + Math.min(doMo * 1.6, .3).toFixed(3) + '">' + nd + '</g></svg>';
+    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+  }
+  function datNen(mau) {
+    var cf = NEN_MAU[mau], g = document.documentElement.style;
+    ['--nen-giay', '--nen-bia', '--nen-cuoi'].forEach(function (k) { g.removeProperty(k); });
+    if (!cf) return;
+    g.setProperty('--nen-giay', anhNen(mau, cf.c, cf.o));
+    g.setProperty('--nen-bia', cf.bia ? anhNen(mau, cf.bia[0], cf.bia[1]) : anhNen(mau, cf.c, cf.o));
+    if (cf.cuoi) g.setProperty('--nen-cuoi', anhNen(mau, cf.cuoi[0], cf.cuoi[1]));
   }
 
   function napFont(mau, them) {
