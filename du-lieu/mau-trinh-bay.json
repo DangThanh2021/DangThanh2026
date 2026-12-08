@@ -76,12 +76,14 @@
     {
       "moc": "Tháng 2 / 2021",
       "tieuDe": "Lời tỏ tình",
-      "noiDung": "Một chiều mưa phùn bên hồ Tây, anh ngỏ lời và em đã gật đầu."
+      "noiDung": "Một chiều mưa phùn bên hồ Tây, anh ngỏ lời và em đã gật đầu.",
+      "anh": "/assets/demo/anh-3.jpg"
     },
     {
       "moc": "Tháng 10 / 2026",
       "tieuDe": "Lời cầu hôn",
-      "noiDung": "Sau bảy năm bên nhau, chúng mình quyết định về chung một nhà."
+      "noiDung": "Sau bảy năm bên nhau, chúng mình quyết định về chung một nhà.",
+      "anh": "/assets/demo/anh-5.jpg"
     }
   ],
   "rsvp": {

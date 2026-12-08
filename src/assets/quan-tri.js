@@ -8,20 +8,23 @@
 
   var SCHEMA = [
     { ma: 'mau', nhom: 'Mẫu thiệp', truong: [{ p: 'mau', loai: 'chon-mau', rong: true }] },
-    { ma: 'hieu-ung', nhom: 'Hiệu ứng và cài đặt', moTa: 'Thay đổi hiện ngay ở khung xem trước. Khách bật chế độ giảm chuyển động trên điện thoại sẽ không thấy hiệu ứng.', luoi: true, truong: [
-      { p: 'hieuUng.bay', n: 'Hiệu ứng bay trên thiệp', loai: 'chon-the', rong: true, macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['hoa', 'Cánh hoa rơi'], ['tim', 'Trái tim bay'], ['hoa-tim', 'Hoa và tim'], ['la', 'Lá rơi'], ['sao', 'Ánh sao'], ['tuyet', 'Tuyết rơi'], ['khong', 'Không']] },
-      { p: 'hieuUng.matDo', n: 'Mật độ', loai: 'chon-the', macDinh: 'vua', ds: [['it', 'Ít'], ['vua', 'Vừa'], ['nhieu', 'Nhiều']] },
-      { p: 'hieuUng.moBia', n: 'Kiểu mở bìa', loai: 'chon-the', macDinh: 'mo-dan', ds: [['mo-dan', 'Mờ dần'], ['truot-len', 'Trượt lên'], ['phong-to', 'Phóng to'], ['vong-tron', 'Thu vòng tròn']] },
-      { p: 'hieuUng.cuon', n: 'Hiệu ứng khi kéo xuống, kéo lên', loai: 'chon-the', rong: true, macDinh: 'mo-dan', ds: [['mo-dan', 'Hiện dần'], ['truot', 'Trượt hai bên'], ['phong-to', 'Phóng to'], ['lat', 'Lật nhẹ'], ['khong', 'Không']] },
-      { p: 'hieuUng.lapLai', n: 'Chạy lại hiệu ứng khi kéo lên', loai: 'tich', macDinh: true },
-      { p: 'hieuUng.banTim', n: 'Bung tim khi mở thiệp, khi gửi xác nhận', loai: 'tich', macDinh: true },
-      { p: 'giaoDien.album', n: 'Kiểu album ảnh', loai: 'chon-the', rong: true, macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['luoi', 'Lưới ảnh'], ['xoay-3d', 'Xoay 3D'], ['truot', 'Trượt từng ảnh'], ['polaroid', 'Ảnh polaroid'], ['phim', 'Cuộn phim'], ['so-le', 'Lưới so le']] },
-      { p: 'giaoDien.fontTen', n: 'Phông chữ tên cô dâu chú rể, tiêu đề', loai: 'chon-the', rong: true, macDinh: '', phong: 'ten', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_TEN_DS || {}).map(function (k) { return [k, window.FONT_TEN_DS[k]]; })) },
-      { p: 'giaoDien.fontChu', n: 'Phông chữ nội dung', loai: 'chon-the', rong: true, macDinh: '', phong: 'chu', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_CHU_DS || {}).map(function (k) { return [k, window.FONT_CHU_DS[k]]; })) },
+    { ma: 'hieu-ung', nhom: 'Hiệu ứng và cài đặt', kieu: 'cai-dat', moTa: 'Thay đổi hiện ngay ở khung xem trước. Khách bật chế độ giảm chuyển động trên điện thoại sẽ không thấy hiệu ứng.', truong: [
+      { muc: 'Hiệu ứng chuyển động' },
+      { p: 'hieuUng.bay', n: 'Hiệu ứng bay', moTa: 'Hình rơi, bay trên nền thiệp', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['hoa', 'Cánh hoa rơi'], ['tim', 'Trái tim bay'], ['hoa-tim', 'Hoa và tim'], ['la', 'Lá rơi'], ['sao', 'Ánh sao'], ['tuyet', 'Tuyết rơi'], ['khong', 'Không']] },
+      { p: 'hieuUng.matDo', n: 'Mật độ', moTa: 'Số lượng hình bay', loai: 'chon-the', macDinh: 'vua', ds: [['it', 'Ít'], ['vua', 'Vừa'], ['nhieu', 'Nhiều']] },
+      { p: 'hieuUng.moBia', n: 'Kiểu mở bìa', moTa: 'Khi khách bấm Mở thiệp', loai: 'chon-the', macDinh: 'mo-dan', ds: [['mo-dan', 'Mờ dần'], ['truot-len', 'Trượt lên'], ['phong-to', 'Phóng to'], ['vong-tron', 'Thu vòng tròn']] },
+      { p: 'hieuUng.cuon', n: 'Khi kéo trang', moTa: 'Cách từng phần hiện ra', loai: 'chon-the', macDinh: 'mo-dan', ds: [['mo-dan', 'Hiện dần'], ['truot', 'Trượt hai bên'], ['phong-to', 'Phóng to'], ['lat', 'Lật nhẹ'], ['khong', 'Không']] },
+      { p: 'hieuUng.lapLai', n: 'Chạy lại khi kéo lên', moTa: 'Phần đã xem hiện lại hiệu ứng', loai: 'tich', macDinh: true },
+      { p: 'hieuUng.banTim', n: 'Bung tim', moTa: 'Khi mở thiệp và khi gửi xác nhận', loai: 'tich', macDinh: true },
+      { muc: 'Giao diện' },
+      { p: 'giaoDien.album', n: 'Kiểu album ảnh', loai: 'chon-the', macDinh: 'theo-mau', ds: [['theo-mau', 'Theo mẫu'], ['luoi', 'Lưới ảnh'], ['xoay-3d', 'Xoay 3D'], ['truot', 'Trượt từng ảnh'], ['polaroid', 'Ảnh polaroid'], ['phim', 'Cuộn phim'], ['so-le', 'Lưới so le']] },
+      { p: 'giaoDien.fontTen', n: 'Phông chữ tên, tiêu đề', moTa: 'Đủ dấu tiếng Việt', loai: 'chon-the', macDinh: '', phong: 'ten', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_TEN_DS || {}).map(function (k) { return [k, window.FONT_TEN_DS[k]]; })) },
+      { p: 'giaoDien.fontChu', n: 'Phông chữ nội dung', moTa: 'Đủ dấu tiếng Việt', loai: 'chon-the', macDinh: '', phong: 'chu', ds: [['', 'Theo mẫu']].concat(Object.keys(window.FONT_CHU_DS || {}).map(function (k) { return [k, window.FONT_CHU_DS[k]]; })) },
       { p: 'giaoDien.coChu', n: 'Cỡ chữ', loai: 'chon-the', macDinh: 'vua', ds: [['nho', 'Nhỏ'], ['vua', 'Vừa'], ['lon', 'Lớn']] },
-      { p: 'giaoDien.mauNhan', n: 'Màu nhấn', loai: 'mau-sac' },
-      { p: 'hienThi.lich', n: 'Hiện lịch tháng', loai: 'tich', macDinh: true },
-      { p: 'hienThi.demNguoc', n: 'Hiện đếm ngược', loai: 'tich', macDinh: true }
+      { p: 'giaoDien.mauNhan', n: 'Màu nhấn', moTa: 'Màu tên, nút, tiêu đề', loai: 'mau-sac' },
+      { muc: 'Phần hiển thị' },
+      { p: 'hienThi.lich', n: 'Lịch tháng', moTa: 'Lịch có đánh dấu ngày cưới', loai: 'tich', macDinh: true },
+      { p: 'hienThi.demNguoc', n: 'Đếm ngược', moTa: 'Số ngày, giờ còn lại đến lễ cưới', loai: 'tich', macDinh: true }
     ] },
     { ma: 'chung', nhom: 'Thông tin chung', luoi: true, truong: [
       { p: 'tieuDeBia', n: 'Dòng chữ trên bìa', ph: 'Thiệp mời cưới' },
@@ -63,9 +66,10 @@
       { p: 'moc', n: 'Thời điểm', ph: 'Tháng 9 / 2019' }, { p: 'tieuDe', n: 'Tiêu đề' },
       { p: 'noiDung', n: 'Nội dung', loai: 'dai', rong: true }, { p: 'anh', n: 'Ảnh (không bắt buộc)', loai: 'anh', tien: 'chuyen', ngang: true, rong: true }
     ] },
-    { ma: 'xac-nhan', nhom: 'Xác nhận tham dự và sổ lưu bút', luoi: true, truong: [
-      { p: 'rsvp.bat', n: 'Hiện phần xác nhận tham dự', loai: 'tich', macDinh: true }, { p: 'rsvp.hanChot', n: 'Hạn xác nhận', loai: 'ngay' },
-      { p: 'luuBut.bat', n: 'Hiện sổ lưu bút', loai: 'tich', macDinh: true }
+    { ma: 'xac-nhan', nhom: 'Xác nhận tham dự và sổ lưu bút', kieu: 'cai-dat', truong: [
+      { p: 'rsvp.bat', n: 'Xác nhận tham dự', moTa: 'Khách báo có đến, số người đi cùng', loai: 'tich', macDinh: true },
+      { p: 'rsvp.hanChot', n: 'Hạn xác nhận', moTa: 'Để trống nếu không giới hạn', loai: 'ngay' },
+      { p: 'luuBut.bat', n: 'Sổ lưu bút', moTa: 'Khách để lại lời chúc trên thiệp', loai: 'tich', macDinh: true }
     ] },
     { ma: 'mung-cuoi', nhom: 'Hộp mừng cưới', truong: [{ p: 'loiMungCuoi', n: 'Lời dẫn', loai: 'dai', rong: true }],
       mang: 'mungCuoi', tenMuc: 'Tài khoản', mucMoi: { ben: 'Mừng cưới chú rể', nganHang: '', soTaiKhoan: '', chuTaiKhoan: '' }, truongMuc: [
@@ -131,7 +135,7 @@
         return '<div class="o"><span class="nhan">' + nhan(t) + '</span><div class="cac-the" role="radiogroup">' + t.ds.map(function (x) {
           var kieuChu = t.phong && x[0] ? ' style="font-family:' + esc(x[1]) + (t.phong === 'ten' ? ';font-size:1.05rem' : '') + '"' : '';
           return '<button type="button" role="radio" aria-checked="' + (x[0] === hienTai) + '" class="the' + (x[0] === hienTai ? ' chon' : '') + '"' + kieuChu + ' data-the="' + ten + '" data-gia-tri="' + x[0] + '">' + esc(x[1]) + '</button>';
-        }).join('') + '</div>' + (t.phong ? '<p class="goi-y">Phông nào cũng có đủ dấu tiếng Việt. Bấm để xem ngay ở khung bên phải.</p>' : '') + '</div>';
+        }).join('') + '</div>' + (t.phong && !t.moTa ? '<p class="goi-y">Phông nào cũng có đủ dấu tiếng Việt. Bấm để xem ngay ở khung bên phải.</p>' : '') + '</div>';
       case 'mau-sac':
         return '<div class="o"><span class="nhan">' + nhan(t) + '</span><div class="o-mau-sac"><input type="color" data-ten="' + ten + '" value="' + esc(giaTri || '#a8344a') + '"' + (giaTri ? '' : ' data-trong') + '>' +
           '<span class="ma-mau">' + (giaTri ? esc(giaTri) : 'Theo mẫu') + '</span>' + (giaTri ? '<button type="button" class="nut nut-nho" data-bo-mau="' + ten + '">Dùng màu của mẫu</button>' : '') + '</div></div>';
@@ -183,11 +187,22 @@
     return '<label class="o"><span class="nhan">' + nhan(t) + '</span>' + o + goiY + '</label>';
   }
 
+  function hangCaiDat(t, giaTri, ten) {
+    if (t.muc) return '<h4 class="muc-cd">' + esc(t.muc) + '</h4>';
+    var trai = '<div class="hang-nhan"><b>' + esc(t.n) + '</b>' + (t.moTa ? '<small>' + esc(t.moTa) + '</small>' : '') + '</div>';
+    if (t.loai === 'tich') {
+      var bat = giaTri === undefined ? !!t.macDinh : !!giaTri;
+      return '<label class="hang-cd hang-cong-tac">' + trai + '<span class="cong-tac"><input type="checkbox" role="switch" data-ten="' + ten + '"' + (bat ? ' checked' : '') + '><i></i></span></label>';
+    }
+    return '<div class="hang-cd">' + trai + '<div class="hang-gt">' + oNhapTrong(t, giaTri, ten) + '</div></div>';
+  }
+
   function dungForm() {
     var y = window.scrollY;
     form.innerHTML = SCHEMA.map(function (g, gi) {
-      var h = '<fieldset id="phan-' + g.ma + '"><legend>' + esc(g.nhom) + '</legend>' + (g.moTa ? '<p class="mo-ta-nhom">' + esc(g.moTa) + '</p>' : '');
-      if (g.truong) h += '<div class="luoi2">' + g.truong.map(function (t) { return oNhap(t, lay(duLieu, t.p), t.p); }).join('') + '</div>';
+      var h = '<fieldset id="phan-' + g.ma + '"' + (g.kieu ? ' class="' + g.kieu + '"' : '') + '><legend>' + esc(g.nhom) + '</legend>' + (g.moTa ? '<p class="mo-ta-nhom">' + esc(g.moTa) + '</p>' : '');
+      if (g.truong && g.kieu === 'cai-dat') h += '<div class="ds-cd">' + g.truong.map(function (t) { return hangCaiDat(t, t.p && lay(duLieu, t.p), t.p); }).join('') + '</div>';
+      else if (g.truong) h += '<div class="luoi2">' + g.truong.map(function (t) { return oNhap(t, lay(duLieu, t.p), t.p); }).join('') + '</div>';
       if (g.mang) {
         h += (duLieu[g.mang] || []).map(function (muc, i) {
           return '<div class="muc"><div class="muc-dau">' + esc(g.tenMuc) + ' ' + (i + 1) + '<button type="button" class="nut-xoa" data-xoa="' + g.mang + '" data-i="' + i + '">Xoá</button></div>' +

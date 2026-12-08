@@ -49,13 +49,15 @@ h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); text-align: center; }
 .the-mau h3 { margin: 14px 0 4px; font-size: 1.3rem; }
 .the-mau p { color: var(--phu); font-size: .9rem; margin: 0 0 12px; min-height: 2.9em; }
 
-.luoi-gia { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 26px; align-items: start; }
-.goi { background: var(--giay); border: 1px solid var(--vien); border-radius: 20px; padding: 26px 22px; display: flex; flex-direction: column; }
+.luoi-gia { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 34px; align-items: stretch; }
+.goi { background: var(--giay); border: 1px solid var(--vien); border-radius: 20px; padding: 28px 22px 22px; display: flex; flex-direction: column; position: relative; }
 .goi.noi-bat { border: 2px solid var(--nhan); box-shadow: 0 16px 40px rgba(168,36,58,.12); }
-.nhan-goi { align-self: flex-start; background: var(--nhan); color: #fff; font-size: .75rem; padding: 3px 10px; border-radius: 999px; margin: 0 0 10px; }
+.nhan-goi { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; background: var(--nhan); color: #fff; font-size: .75rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; margin: 0; }
+.goi .nut { margin-top: auto; }
+@media (max-width: 859px) { .luoi-gia { gap: 26px; } }
 .goi h3 { font-size: 1.4rem; margin: 0; }
 .gia { font-size: 2rem; font-weight: 700; color: var(--nhan); margin: 4px 0 12px; }
-.goi ul { padding: 0; list-style: none; margin: 0 0 20px; display: grid; gap: 8px; font-size: .93rem; }
+.goi ul { padding: 0; list-style: none; margin: 0 0 22px; display: grid; gap: 8px; font-size: .93rem; }
 .goi li { padding-left: 22px; position: relative; } .goi li::before { content: '✓'; position: absolute; left: 0; color: var(--nhan); font-weight: 700; }
 
 .buoc { list-style: none; padding: 0; counter-reset: b; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 26px 0; }
