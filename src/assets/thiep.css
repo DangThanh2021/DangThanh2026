@@ -894,7 +894,7 @@ html[data-mau=mai-lan] body { background: radial-gradient(circle at 50% 0, #6a14
 [data-mau=mai-lan] .the-sk { background: #fff; border: 1px solid rgba(195,154,87,.55); position: relative; }
 [data-mau=mai-lan] .the-sk::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(125,26,46,.12); border-radius: 7px; pointer-events: none; }
 [data-mau=mai-lan] .kinh-moi { border-color: var(--nhan2); background: rgba(195,154,87,.06); }
-[data-mau=mai-lan] .dn-o div { background: var(--nhan); border: 0; --nhan: #ffe7b0; --phu: #e9c98d; }
+[data-mau=mai-lan] .dn-o div { background: linear-gradient(160deg, #8a1f33, #5e1222); box-shadow: 0 6px 16px rgba(94,18,34,.18); border: 0; --nhan: #ffe7b0; --phu: #e9c98d; }
 [data-mau=mai-lan] .cuoi { background: linear-gradient(#7d1a2e, #4a0e1a); --nhan: #ffe7b0; --phu: #e9c98d; color: #fbe9d0; }
 [data-mau=mai-lan] .tg-anh { background: #fff; }
 @media (min-width: 600px) { .vk-khung { width: min(60%, 380px); } .ml-khung { width: min(58%, 380px); } .ml-dau { top: 22px; } }
