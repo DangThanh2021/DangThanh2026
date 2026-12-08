@@ -657,9 +657,8 @@
   }
   function phanNhacYT(cfg) {
     if (!cfg.nhac || !ytId(cfg.nhac.src)) return '';
-    return '<section class="phan nhac-yt hien-dan"><h3 class="tieu-de">Bài hát của chúng mình</h3>' +
-      (cfg.nhac.tenBai ? '<p class="mo-ta">' + esc(cfg.nhac.tenBai) + '</p>' : '') +
-      '<div class="yt-khung"><div id="yt-nhac"></div></div></section>';
+    // trình phát chỉ để phát tiếng, không hiện video trong thiệp; bật/tắt bằng nút nhạc
+    return '<div class="yt-an" aria-hidden="true"><div id="yt-nhac"></div></div>';
   }
 
   /* chỉ nhận link http(s) hoặc đường dẫn trong trang — chặn javascript:, data: … do khách nhập */
