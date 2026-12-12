@@ -126,7 +126,11 @@ legend + * { clear: both; }
 /* hộp thoại */
 dialog { border: 0; border-radius: 16px; padding: 0; width: min(560px, 94vw); box-shadow: 0 30px 80px rgba(0,0,0,.3); }
 dialog::backdrop { background: rgba(35,28,27,.55); }
-.hop { padding: 20px; }
+.hop { padding: 20px; position: relative; }
+#hop-vao .hop { padding-top: 52px; }
+.dong-hop { position: absolute; top: 10px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: #6b5e58; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.dong-hop:hover { background: #f2ece7; color: #231c1b; }
+.dong-hop:focus-visible { outline: 2px solid var(--toi); }
 .hop h2 { margin: 0 0 14px; font-family: 'Playfair Display', serif; }
 .loi { color: #b3261e; min-height: 1.2em; font-size: .88rem; margin: 4px 0 10px; }
 .tien-trinh { font-size: .82rem; color: var(--nhan); margin: 6px 0 0; min-height: 1.2em; }

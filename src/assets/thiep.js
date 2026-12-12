@@ -586,7 +586,15 @@
         '<label>Lời chúc<textarea name="loiChuc" rows="3" required maxlength="500"></textarea></label>' +
         '<input class="bay" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<button class="nut" type="submit">Gửi lời chúc</button><p class="tb" role="status"></p>' +
-      '</form><div class="ds-loi-chuc" id="ds-lb" aria-live="polite"></div></section>';
+      '</form><a class="xem-lc" href="#loi-chuc-khach">Xem lời chúc của khách mời</a></section>';
+  }
+  /* danh sách lời chúc ở cuối thiệp, lấy từ Google Sheet riêng của thiệp */
+  function phanDsLoiChuc(cfg) {
+    if (cfg.luuBut && cfg.luuBut.bat === false) return '';
+    return '<section class="phan ds-lc-cuoi hien-dan" id="loi-chuc-khach"><h3 class="tieu-de">Lời chúc từ khách mời</h3>' +
+      '<p class="mo-ta" id="lb-dem">Đang tải lời chúc…</p>' +
+      '<div class="ds-loi-chuc" id="ds-lb" aria-live="polite"></div>' +
+      '<button class="nut nut-vien" type="button" id="lb-them" hidden>Xem thêm lời chúc</button></section>';
   }
 
   function phanMungCuoi(cfg) {
@@ -756,7 +764,7 @@
       (daMoThiep ? '' : phanBia(cfg, khach)) +
       '<main class="thiep">' + phanDau(cfg) + ngan(mau) + phanLoiMoi(cfg, khach) + ngan(mau) +
       phanSuKien(cfg) + phanDemNguoc(cfg) + phanChuyenTinh(cfg) + phanAlbum(cfg) +
-      phanXacNhan(cfg, khach) + phanLuuBut(cfg) + phanMungCuoi(cfg) + phanNhacYT(cfg) + phanCuoi(cfg) + '</main>' +
+      phanXacNhan(cfg, khach) + phanLuuBut(cfg) + phanMungCuoi(cfg) + phanNhacYT(cfg) + phanDsLoiChuc(cfg) + phanCuoi(cfg) + '</main>' +
       (cfg.nhac && cfg.nhac.src ? '<button class="nut-nhac" id="nut-nhac" type="button" aria-label="Bật nhạc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(.6 .4)"><path d="M9 17V6.2l10-2V15"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></g></svg></button>' : '') +
       '<div class="xem-anh" id="xem-anh" hidden><button class="xa-dong" aria-label="Đóng">×</button><button class="xa-truoc" aria-label="Ảnh trước">‹</button><img alt=""><button class="xa-sau" aria-label="Ảnh sau">›</button></div>';
     ganSuKien(cfg);
@@ -1126,15 +1134,32 @@
     }
     fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=luubut&id=' + encodeURIComponent(cfg.id))
       .then(function (r) { return r.json(); })
-      .then(function (j) { themLoiChuc(((j && j.duLieu) || []).reverse()); })
-      .catch(function () { themLoiChuc(mau); });
+      .then(function (j) { var ds = ((j && j.duLieu) || []).reverse(); themLoiChuc(ds.length ? ds : mau.slice().reverse()); })
+      .catch(function () { themLoiChuc(mau.slice().reverse()); });
   }
-  function themLoiChuc(ds, len) {
+  var LC_MOI_LAN = 6;
+  function ngayLC(t) {
+    var d = t ? new Date(t) : null;
+    return d && !isNaN(d) ? hai(d.getDate()) + '/' + hai(d.getMonth() + 1) + '/' + d.getFullYear() : '';
+  }
+  function themLoiChuc(ds, len) { // len = true: thêm lời chúc vừa gửi lên đầu danh sách
     var box = document.getElementById('ds-lb'); if (!box) return;
     var html = ds.map(function (x) {
-      return '<blockquote class="loi-chuc"><p>' + nl2br(x.loiChuc) + '</p><cite>' + esc(x.ten) + '</cite></blockquote>';
+      var ngay = ngayLC(x.thoiGian);
+      return '<blockquote class="loi-chuc"><p>' + nl2br(x.loiChuc) + '</p><footer><cite>' + esc(x.ten) + '</cite>' +
+        (ngay ? '<time>' + ngay + '</time>' : '') + '</footer></blockquote>';
     }).join('');
     if (len) box.insertAdjacentHTML('afterbegin', html); else box.innerHTML = html;
+    var tat = box.children, n = tat.length, nut = document.getElementById('lb-them'), dem = document.getElementById('lb-dem');
+    var hien = len ? +(box.getAttribute('data-hien') || LC_MOI_LAN) + ds.length : LC_MOI_LAN;
+    function capNhat() {
+      for (var i = 0; i < n; i++) tat[i].hidden = i >= hien;
+      box.setAttribute('data-hien', hien);
+      if (nut) { nut.hidden = n <= hien; nut.textContent = 'Xem thêm lời chúc (' + Math.max(0, n - hien) + ')'; }
+    }
+    capNhat();
+    if (nut) nut.onclick = function () { hien += LC_MOI_LAN * 2; capNhat(); };
+    if (dem) dem.textContent = n ? n + ' lời chúc gửi tới cô dâu và chú rể.' : 'Chưa có lời chúc. Quý khách có thể gửi lời chúc ở mục Sổ lưu bút.';
   }
 
   /* ---------- khởi động ---------- */

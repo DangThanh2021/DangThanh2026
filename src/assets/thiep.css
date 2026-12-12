@@ -1099,3 +1099,20 @@ html[data-mau=vong-hoa] body { background: linear-gradient(#efe5e9, #e4d5db) fix
 .bia-nen::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--nen-bia, none) 0 0 / 420px 420px repeat; }
 .cuoi { position: relative; isolation: isolate; }
 .cuoi::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--nen-cuoi, none) 0 0 / 420px 420px repeat; }
+
+/* ---------- Danh sách lời chúc cuối thiệp ---------- */
+.luu-but .xem-lc { display: inline-block; margin-top: 18px; color: var(--nhan); font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
+.ds-lc-cuoi .ds-loi-chuc { max-height: none; overflow: visible; margin-top: 18px; gap: 14px; }
+.ds-lc-cuoi .loi-chuc { position: relative; display: flex; flex-direction: column; padding: 18px 18px 14px 46px; background: var(--o-nen); box-shadow: 0 8px 20px -16px rgba(0,0,0,.35); }
+.ds-lc-cuoi .loi-chuc::before { content: '\201C'; position: absolute; left: 14px; top: 6px; font-family: Georgia, serif; font-size: 2.6rem; line-height: 1; color: var(--nhan); opacity: .35; }
+.ds-lc-cuoi .loi-chuc p { font-size: .98rem; line-height: 1.6; margin-bottom: 10px; }
+.loi-chuc footer { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ds-lc-cuoi .loi-chuc footer { margin-top: auto; }
+.loi-chuc footer cite { flex: 1 1 auto; min-width: 0; }
+.loi-chuc time { flex: 0 0 auto; font-size: .78rem; color: var(--phu); white-space: nowrap; }
+.ds-lc-cuoi .loi-chuc[hidden] { display: none; }
+.ds-lc-cuoi #lb-them { margin-top: 18px; }
+@media (min-width: 600px) {
+  .ds-lc-cuoi .ds-loi-chuc { grid-template-columns: 1fr 1fr; max-width: 720px; align-items: stretch; }
+}
+[data-mau=hien-dai] .ds-lc-cuoi .loi-chuc, [data-mau=toi-gian] .ds-lc-cuoi .loi-chuc { border-radius: 0; }

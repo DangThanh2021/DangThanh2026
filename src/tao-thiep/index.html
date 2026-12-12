@@ -52,17 +52,19 @@
 
 <dialog id="hop-vao">
   <div class="hop">
+    <button type="button" class="dong-hop" id="dong-vao" aria-label="Đóng" title="Đóng">×</button>
     <div class="tab-vao" role="tablist">
       <button type="button" class="dang" data-vao="tao">Tạo thiệp mới</button>
       <button type="button" data-vao="mo">Sửa thiệp đã tạo</button>
     </div>
     <form id="form-tao" class="phan-vao">
-      <p class="mo-ta-nhom">Nhập tên cô dâu chú rể và mã cửa hàng (nhận qua Zalo sau khi thanh toán).</p>
+      <p class="mo-ta-nhom">Nhập tên cô dâu chú rể và mã tạo thiệp (nhận qua Zalo sau khi thanh toán). Mỗi mã tạo được một thiệp.</p>
       <div class="luoi2">
         <label class="o">Tên chú rể<input name="chuRe" required maxlength="40" placeholder="Minh Khang"></label>
         <label class="o">Tên cô dâu<input name="coDau" required maxlength="40" placeholder="Ngọc Hân"></label>
       </div>
-      <label class="o">Mã cửa hàng<input name="maCuaHang" required type="password" autocomplete="off" maxlength="30"></label>
+      <label class="o">Mã tạo thiệp<input name="maCuaHang" required autocomplete="off" autocapitalize="characters" maxlength="30" placeholder="TC-XXXXXXXX"></label>
+      <label class="o">Gmail nhận Google Sheet xác nhận tham dự và lời chúc (không bắt buộc)<input name="gmail" type="email" autocomplete="email" maxlength="80" placeholder="tenban@gmail.com"></label>
       <p class="loi" id="loi-tao" role="alert"></p>
       <div class="hang-nut"><a class="nut" id="lien-he" href="#" target="_blank" rel="noopener">Chưa có mã? Nhắn Zalo</a><button class="nut nut-chinh">Tạo thiệp</button></div>
     </form>
@@ -82,6 +84,7 @@
     <p class="mo-ta-nhom"><b>Hãy lưu lại link sửa thiệp dưới đây</b> (gửi vào Zalo của chính bạn). Ai có link này đều sửa được thiệp, không chia sẻ cho khách mời.</p>
     <label class="o">Link sửa thiệp<input id="link-sua" readonly></label>
     <label class="o">Link thiệp gửi khách mời<input id="link-xem" readonly></label>
+    <p class="mo-ta-nhom" id="bao-sheet" hidden>Google đã gửi email mời mở Google Sheet riêng của thiệp vào Gmail của bạn. Xác nhận tham dự và lời chúc của khách mời được ghi vào Sheet này.</p>
     <div class="hang-nut"><button type="button" class="nut" id="chep-link">Sao chép cả hai link</button><button type="button" class="nut nut-chinh" id="bat-dau">Bắt đầu làm thiệp</button></div>
   </div>
 </dialog>

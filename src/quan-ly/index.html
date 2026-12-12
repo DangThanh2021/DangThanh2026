@@ -24,6 +24,9 @@
   .hang > button { flex: 0 0 auto; }
   @media (max-width: 560px) { .hang > button { flex: 1 1 100%; } }
   button.vien { background: #fff; color: #a8243a; }
+  .nhom-nut { display: flex; gap: 10px; flex-wrap: wrap; }
+  .nut-sheet { display: inline-flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 10px; background: #1e7e45; color: #fff; text-decoration: none; font-weight: 500; white-space: nowrap; }
+  .nut-sheet[hidden] { display: none; }
   .goi-y { font-size: .82rem; color: #8d817a; margin: 6px 0 0; }
   .tb { color: #a8243a; margin: 8px 0 0; font-size: .9rem; }
   .tb:empty { display: none; }
@@ -69,7 +72,7 @@
 
   <section class="the" id="khoi-xn" hidden>
     <div class="hang" style="justify-content: space-between; align-items: center; margin-bottom: 10px;">
-      <h2 style="margin: 0">Xác nhận tham dự</h2><button id="csv" type="button" class="vien">Tải file Excel (CSV)</button>
+      <h2 style="margin: 0">Xác nhận tham dự</h2><span class="nhom-nut"><a id="mo-sheet" class="nut-sheet" target="_blank" rel="noopener" hidden>Mở Google Sheet</a><button id="csv" type="button" class="vien">Tải file Excel (CSV)</button></span>
     </div>
     <p class="canh-bao" id="che-do-thu" hidden>Chế độ thử: chưa cài máy chủ Google Sheets, dữ liệu dưới đây chỉ là các lần gửi thử trên trình duyệt này.</p>
     <div class="tong" id="tong"></div>
@@ -112,8 +115,9 @@
   $('chep-het').onclick = function () { chep(links.map(function (l) { return l.ten + ': ' + l.url; }).join('\n'), this); };
 
   /* danh sách */
-  function hienThi(dsXn, dsLb, thu) {
+  function hienThi(dsXn, dsLb, thu, sheetUrl) {
     rsvp = dsXn;
+    var ms = $('mo-sheet'); ms.hidden = !sheetUrl; if (sheetUrl) { ms.href = sheetUrl; ms.title = 'Mở bằng Gmail đã đăng ký với cửa hàng'; }
     $('khoi-xn').hidden = $('khoi-lb').hidden = false; $('che-do-thu').hidden = !thu;
     var co = dsXn.filter(function (r) { return r.tham_du === 'Có'; });
     var nguoi = function (ds) { return ds.reduce(function (s, r) { return s + (+r.so_nguoi || 0); }, 0); };
@@ -126,7 +130,7 @@
         '</td><td>' + esc(r.tham_du) + '</td><td>' + esc(r.so_nguoi) + '</td><td>' + esc(r.ben) + '</td><td>' + esc(r.sdt) + '</td><td>' + esc(r.loi_nhan) + '</td></tr>';
     }).join('') || '<tr><td colspan="7">Chưa có phản hồi.</td></tr>';
     $('ds-lb').innerHTML = dsLb.slice().reverse().map(function (l) {
-      return '<blockquote class="loi-chuc"><p>' + esc(l.loi_chuc) + '</p><cite>' + esc(l.ten) + '</cite> <small>' + tg(l.thoi_gian) + '</small></blockquote>';
+      return '<blockquote class="loi-chuc"><p>' + esc(l.loi_chuc) + '</p><cite>' + esc(l.ten) + '</cite> <small>' + tg(l.thoi_gian) + (l.hien === false ? ' · Đang ẩn trên thiệp' : '') + '</small></blockquote>';
     }).join('') || '<p>Chưa có lời chúc.</p>';
   }
   $('xem').onclick = function () {
@@ -141,7 +145,7 @@
     }
     fetch(API + (API.indexOf('?') < 0 ? '?' : '&') + 'action=quanly&id=' + encodeURIComponent(id) + '&khoa=' + encodeURIComponent(khoa))
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j.ok) throw new Error(j.loi); hienThi(j.rsvp || [], j.luuBut || [], false); $('tb').textContent = ''; })
+      .then(function (j) { if (!j.ok) throw new Error(j.loi); hienThi(j.rsvp || [], j.luuBut || [], false, j.sheetUrl || ''); $('tb').textContent = ''; })
       .catch(function (e) { $('tb').textContent = e.message && e.message.indexOf('Sai') === 0 ? e.message : 'Không tải được dữ liệu, vui lòng thử lại.'; });
   };
   $('csv').onclick = function () {

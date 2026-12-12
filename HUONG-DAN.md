@@ -18,23 +18,39 @@ Tài liệu cho người bán thiệp. Đọc một lần mục 1–4, sau đó 
 Khách tự chọn mẫu, tải ảnh, chọn nhạc, điền thông tin ngay trên điện thoại hoặc máy tính, không cần bạn soạn hộ.
 Cần cài máy chủ một lần theo [mục 4](#4-cài-máy-chủ-google-sheets--drive).
 
-**Cách A — khách tự tạo bằng mã cửa hàng (bạn không phải làm gì thêm):**
-1. Đặt mã một lần: Google Sheet → menu **Thiệp cưới → Đặt mã cửa hàng**. Nên dùng mã dài, khó đoán (không dùng số
-   điện thoại hay ngày sinh vì các số này hiện công khai), đổi định kỳ. Để trống để tắt.
-2. Khách chuyển khoản xong, bạn gửi mã cửa hàng qua Zalo.
-3. Khách vào **Tạo thiệp ngay** trên trang bán hàng (`…/tao-thiep/`), nhập tên cô dâu chú rể và mã cửa hàng →
-   trang hiện link sửa thiệp và link thiệp gửi khách mời; khách lưu lại link sửa rồi bắt đầu làm thiệp.
-4. Chống dò mã: nhập sai 10 lần thì việc tạo thiệp tạm khoá 30 phút (với mọi người); tối đa 30 thiệp mới mỗi giờ.
-   Ai có mã đều tạo được thiệp, nên khi nghi lộ mã thì đổi mã ngay; xem thiệp mới trong trang tính `QuanLy`.
+**Cách A — cấp mã riêng cho từng khách, khách tự tạo thiệp (nên dùng):**
+1. Khách chuyển khoản xong: mở Google Sheet của cửa hàng → menu **Thiệp cưới → Cấp mã cho khách** → nhập ghi chú
+   (tên khách, Zalo) và Gmail của khách nếu có. Hộp thoại hiện mã dạng `TC-XXXXXXXX` kèm tin nhắn mẫu, gửi qua Zalo.
+2. Khách vào **Tạo thiệp ngay** (`…/tao-thiep/`), nhập tên cô dâu chú rể, mã vừa nhận và Gmail (nếu bạn chưa nhập)
+   → trang hiện link sửa thiệp và link thiệp gửi khách mời.
+3. **Mỗi mã chỉ tạo được một thiệp** và gắn cố định với thiệp đó: trang tính `MaKhach` ghi mã nào đã tạo thiệp nào,
+   lúc nào (cột `id_thiep`, `ngay_dung`). Khách nhập lại mã đã dùng sẽ được báo dùng link sửa thiệp.
+4. Thiệp có ngay **Google Sheet riêng** (xem bên dưới), Google gửi email mời mở Sheet vào Gmail của khách.
+5. Chống dò mã: nhập sai 10 lần thì việc tạo thiệp tạm khoá 30 phút (với mọi người); tối đa 30 thiệp mới mỗi giờ.
+   Mã cửa hàng dùng chung cũ (menu **Đặt mã cửa hàng**) vẫn dùng được; nên tắt (để trống) khi đã chuyển sang mã riêng.
 
 **Cách B — bạn tạo hộ (1 phút):**
 1. Khách chuyển khoản.
-2. Mở Google Sheet của cửa hàng → menu **Thiệp cưới → Tạo thiệp cho khách** → nhập tên chú rể, tên cô dâu.
-3. Hộp thoại hiện sẵn tin nhắn gồm 3 link. Sao chép, gửi khách qua Zalo:
+2. Mở Google Sheet của cửa hàng → menu **Thiệp cưới → Tạo thiệp cho khách** → nhập tên chú rể, tên cô dâu,
+   mã thiệp muốn đặt (ví dụ `khang-han`, để trống để tự tạo) và Gmail của khách.
+3. Hộp thoại hiện sẵn tin nhắn gồm các link. Sao chép, gửi khách qua Zalo:
    - **Link tạo và sửa thiệp** `…/tao-thiep/?id=…&khoa=…`: khách giữ riêng, mở là vào sửa ngay, mọi thay đổi tự lưu.
    - **Link thiệp** `…/t/?id=…` để gửi khách mời (thêm `&khach=Tên` để hiện tên từng người).
    - **Trang quản lý** `…/quan-ly/?id=…&khoa=…`: tạo link mời theo danh sách khách, xem ai xác nhận tham dự.
+   - **Google Sheet riêng** của thiệp.
 4. Khách làm mất link: chọn dòng của thiệp trong trang tính `QuanLy` → menu **Thiệp cưới → Lấy lại link của thiệp đang chọn**.
+
+**Google Sheet riêng của từng thiệp:**
+- Tạo tự động khi tạo thiệp, nằm trong Drive của bạn, thư mục `Thiep cuoi online/<mã thiệp>`; mã Sheet ghi ở cột
+  `sheet` của trang tính `QuanLy`.
+- Có 2 trang tính: **Xác nhận tham dự** và **Lời chúc**. Khách mời gửi xác nhận, lời chúc trên thiệp nào thì chỉ ghi vào
+  Sheet của thiệp đó, nên mỗi cô dâu chú rể chỉ thấy dữ liệu của mình.
+- Cô dâu chú rể được quyền chỉnh sửa: **bỏ tích ô "Hiện trên thiệp"** để ẩn một lời chúc khỏi thiệp (có hiệu lực ngay),
+  xoá dòng gửi trùng. Không sửa dòng tiêu đề và thứ tự cột (máy chủ đọc theo vị trí cột).
+- Chia sẻ thêm Gmail, hoặc tạo Sheet riêng cho thiệp cũ: chọn dòng thiệp trong `QuanLy` → menu
+  **Thiệp cưới → Google Sheet riêng của thiệp đang chọn**. Thiệp cũ được chép sẵn xác nhận và lời chúc đã có sang Sheet mới.
+- Sheet chỉ chia sẻ cho Gmail được mời (có số điện thoại khách mời), không bật chế độ "ai có link đều xem được".
+- Trang quản lý của thiệp có nút **Mở Google Sheet**; khách cần đăng nhập đúng Gmail đã đăng ký.
 
 **Dữ liệu nằm ở đâu:**
 - Nội dung thiệp: cột `du_lieu` của trang tính `QuanLy`.
@@ -228,7 +244,7 @@ khoảng 10 phút, miễn phí, không cần thẻ thanh toán.
 5. **Triển khai**, sao chép **URL ứng dụng web** (kết thúc bằng `/exec`), dán vào `apiUrl` trong `du-lieu/cau-hinh.json`.
 6. Kiểm tra: mở URL đó trên trình duyệt, thấy `{"ok":true,…}` là xong. Đẩy code lên GitHub (`git push`), trang tự cập nhật.
 
-Khi sửa `Code.gs`: dán mã mới, chạy lại `caiDat` (để thêm cột và quyền mới nếu có), rồi
+Khi sửa `Code.gs`: dán mã mới, chạy lại `caiDat` (để thêm cột, trang tính `MaKhach` và quyền mới nếu có), rồi
 **Triển khai → Quản lý triển khai → biểu tượng bút → Phiên bản: Phiên bản mới → Triển khai** (giữ nguyên URL).
 
 Chưa có `apiUrl` thì thiệp chạy ở **chế độ thử**: xác nhận và lời chúc chỉ lưu trên trình duyệt đang mở, đủ để demo.
@@ -251,8 +267,9 @@ Một thiệp cần sheet riêng (ví dụ khách muốn tự giữ dữ liệu)
 
 **Người bán** xem tất cả trong Google Sheet:
 
-- Trang tính `RSVP`, `LuuBut` lọc theo cột `id`.
-- Ẩn lời chúc không phù hợp: đổi cột `hien` của dòng đó thành `FALSE` (thiệp ẩn ngay, không cần deploy).
+- Thiệp có Google Sheet riêng: mở Sheet đó (cột `sheet` của `QuanLy`, hoặc thư mục `Thiep cuoi online/<mã thiệp>`).
+  Ẩn lời chúc không phù hợp: bỏ tích ô **Hiện trên thiệp** (thiệp ẩn ngay, không cần deploy).
+- Thiệp cũ chưa có Sheet riêng: trang tính `RSVP`, `LuuBut` lọc theo cột `id`; ẩn lời chúc bằng cách đổi cột `hien` thành `FALSE`.
 - Khách bấm gửi hai lần: xoá dòng trùng.
 - Khách quên mã quản lý: xem cột `khoa` ở trang tính `QuanLy`. Đổi mã: sửa ô đó.
 - Hết hạn lưu trữ: xoá dòng trong `QuanLy` (thiệp ngừng nhận xác nhận), xoá `du-lieu/thiep/<id>.json` và `src/anh/<id>/`,
