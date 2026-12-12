@@ -72,7 +72,7 @@
 
   <section class="the" id="khoi-xn" hidden>
     <div class="hang" style="justify-content: space-between; align-items: center; margin-bottom: 10px;">
-      <h2 style="margin: 0">Xác nhận tham dự</h2><span class="nhom-nut"><a id="mo-sheet" class="nut-sheet" target="_blank" rel="noopener" hidden>Mở Google Sheet</a><button id="csv" type="button" class="vien">Tải file Excel (CSV)</button></span>
+      <h2 style="margin: 0">Xác nhận tham dự</h2><span class="nhom-nut"><a id="mo-sheet" class="nut-sheet" target="_blank" rel="noopener" hidden>Mở Google Sheet</a><button id="csv" type="button" class="vien">Tải file Excel</button></span>
     </div>
     <p class="canh-bao" id="che-do-thu" hidden>Chế độ thử: chưa cài máy chủ Google Sheets, dữ liệu dưới đây chỉ là các lần gửi thử trên trình duyệt này.</p>
     <div class="tong" id="tong"></div>
@@ -84,10 +84,11 @@
   </section>
 </main>
 <script src="/assets/cau-hinh.js"></script>
+<script src="/assets/xlsx.js"></script>
 <script>
 (function () {
   var qs = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
-  var API = ((window.CAU_HINH || {}).apiUrl || '').trim(), rsvp = [];
+  var API = ((window.CAU_HINH || {}).apiUrl || '').trim(), rsvp = [], luuBut = [];
   $('id').value = qs.get('id') || ''; $('khoa').value = qs.get('khoa') || '';
   if (qs.get('khoa')) history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(qs.get('id') || ''));
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -116,7 +117,7 @@
 
   /* danh sách */
   function hienThi(dsXn, dsLb, thu, sheetUrl) {
-    rsvp = dsXn;
+    rsvp = dsXn; luuBut = dsLb;
     var ms = $('mo-sheet'); ms.hidden = !sheetUrl; if (sheetUrl) { ms.href = sheetUrl; ms.title = 'Mở bằng Gmail đã đăng ký với cửa hàng'; }
     $('khoi-xn').hidden = $('khoi-lb').hidden = false; $('che-do-thu').hidden = !thu;
     var co = dsXn.filter(function (r) { return r.tham_du === 'Có'; });
@@ -148,13 +149,19 @@
       .then(function (j) { if (!j.ok) throw new Error(j.loi); hienThi(j.rsvp || [], j.luuBut || [], false, j.sheetUrl || ''); $('tb').textContent = ''; })
       .catch(function (e) { $('tb').textContent = e.message && e.message.indexOf('Sai') === 0 ? e.message : 'Không tải được dữ liệu, vui lòng thử lại.'; });
   };
-  $('csv').onclick = function () {
-    var cot = ['thoi_gian', 'ten', 'tham_du', 'so_nguoi', 'ben', 'sdt', 'loi_nhan', 'khach_link'];
-    var dau = ['Thời gian', 'Họ tên', 'Tham dự', 'Số người', 'Khách của', 'Điện thoại', 'Lời nhắn', 'Tên trên link'];
-    var o = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var csv = '﻿' + [dau.map(o).join(',')].concat(rsvp.map(function (r) { return cot.map(function (c) { return o(c === 'thoi_gian' ? tg(r[c]) : r[c]); }).join(','); })).join('\r\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'xac-nhan-tham-du-' + $('id').value.trim() + '.csv'; a.click();
+  $('csv').onclick = function () { // file Excel 2 trang tính: Xác nhận tham dự, Lời chúc
+    var so = function (v) { var n = +v; return v !== '' && v != null && isFinite(n) ? n : v; };
+    var ngay = function (t) { var d = new Date(t), h = function (n) { return (n < 10 ? '0' : '') + n; }; return isNaN(d) ? '' : h(d.getDate()) + '/' + h(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + h(d.getHours()) + ':' + h(d.getMinutes()); };
+    var xn = rsvp.map(function (r) { return [ngay(r.thoi_gian), r.ten, r.tham_du, so(r.so_nguoi), r.ben, r.sdt, r.loi_nhan, r.khach_link]; });
+    var lc = luuBut.map(function (l) { return [ngay(l.thoi_gian), l.ten, l.loi_chuc, l.hien === false ? 'Đang ẩn' : 'Hiện']; });
+    var tep = taoXlsx([
+      { ten: 'Xác nhận tham dự', cot: ['Thời gian', 'Họ tên', 'Tham dự', 'Số người', 'Khách của', 'Điện thoại', 'Lời nhắn', 'Tên trên link'], rong: [18, 26, 10, 10, 12, 14, 40, 22], dong: xn },
+      { ten: 'Lời chúc', cot: ['Thời gian', 'Họ tên', 'Lời chúc', 'Trên thiệp'], rong: [18, 26, 70, 12], dong: lc }
+    ]);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([tep], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = 'xac-nhan-va-loi-chuc-' + $('id').value.trim() + '.xlsx'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   };
   if ($('id').value && ($('khoa').value || !API)) $('xem').click();
 })();
