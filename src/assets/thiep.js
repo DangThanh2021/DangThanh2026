@@ -19,7 +19,8 @@
     'song-hac':  { ten: 'Song Hạc',    font: 'Noto+Serif+Display:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Noto+Serif:wght@400;600' },
     'to-duyen':  { ten: 'Tơ Duyên',    font: 'Imperial+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif:wght@400;600' },
     'vuon-kinh': { ten: 'Vườn Kính',   font: 'Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400;500' },
-    'mai-lan':   { ten: 'Mai Lan',     font: 'Alex+Brush&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&family=Noto+Serif:wght@400;600' }
+    'mai-lan':   { ten: 'Mai Lan',     font: 'Alex+Brush&family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&family=Noto+Serif:wght@400;600' },
+    'vong-hoa':  { ten: 'Vòng Hoa',    font: 'Great+Vibes&family=Bellota+Text:wght@400;700&family=Baloo+Paaji+2:wght@400;500' }
   };
   /* phông chữ chọn thêm (đều có dấu tiếng Việt) */
   var FONT_TEN = {
@@ -39,7 +40,7 @@
     'cormorant': ["'Cormorant Garamond', serif", 'Cormorant+Garamond:ital,wght@0,400;0,600;1,400']
   };
   window.FONT_TEN = FONT_TEN; window.FONT_CHU = FONT_CHU;
-  var ALBUM_THEO_MAU = { 'han-quoc': 'luoi', 'xanh-reu': 'xoay-3d', 'do-do': 'xoay-3d', 'song-hac': 'xoay-3d', 'to-duyen': 'polaroid', 'vuon-kinh': 'truot', 'mai-lan': 'xoay-3d', 'linh-lan': 'truot', 'hien-dai': 'phim', 'hoa-pastel': 'so-le' };
+  var ALBUM_THEO_MAU = { 'han-quoc': 'luoi', 'xanh-reu': 'xoay-3d', 'do-do': 'xoay-3d', 'song-hac': 'xoay-3d', 'to-duyen': 'polaroid', 'vuon-kinh': 'truot', 'mai-lan': 'xoay-3d', 'vong-hoa': 'luoi', 'linh-lan': 'truot', 'hien-dai': 'phim', 'hoa-pastel': 'so-le' };
   window.DANH_SACH_MAU = MAU;
 
   var THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -163,6 +164,48 @@
       '<path d="M128 104C112 84 96 64 74 50" fill="none" stroke="#5b6b3a" stroke-width="2"/>' +
       bong(74, 52, 1.05) + bong(100, 76, .9) + bong(52, 34, .7) + '</svg>';
   }
+  /* vòng hoa màu nước quanh ảnh tròn (Vòng Hoa): mẫu đơn kem, hồng tím, hồng đào, nhánh lá xanh xám */
+  var VH_MAU = { kem: ['#f6f2e4', '#ddd6bd', '#b88f74'], tim: ['#e3b5d2', '#bf86b0', '#a8698f'], dao: ['#f8e1bd', '#e6bf8e', '#d4a26b'] };
+  function vhMauDon(x, y, k, m) {
+    var c = VH_MAU[m || 'kem'], h = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + k + ')">';
+    for (var i = 0; i < 8; i++) h += '<ellipse cy="-9" rx="8.5" ry="11" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width=".7" opacity=".93" transform="rotate(' + (i * 45 + 12) + ')"/>';
+    for (var j = 0; j < 5; j++) h += '<ellipse cy="-5" rx="5" ry="7" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width=".6" transform="rotate(' + (j * 72) + ')"/>';
+    return h + '<circle r="2.6" fill="' + c[2] + '" opacity=".8"/></g>';
+  }
+  function vhHong(x, y, k, m) {
+    var c = VH_MAU[m || 'tim'], h = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + k + ')">';
+    for (var i = 0; i < 6; i++) h += '<ellipse cy="-8" rx="8" ry="9" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width=".6" opacity=".9" transform="rotate(' + (i * 60) + ')"/>';
+    return h + '<circle r="9.5" fill="' + c[0] + '"/><path d="M-2 0a2 2 0 1 1 4 0a4.5 4.5 0 1 1 -8.5 0a7 7 0 1 1 13.5 .5" fill="none" stroke="' + c[2] + '" stroke-width="1.3" stroke-linecap="round" opacity=".75"/></g>';
+  }
+  function vhLa(x, y, goc, k, mau) {
+    var h = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + goc + ') scale(' + (k || 1) + ')" fill="' + (mau || '#a7c3b8') + '" opacity=".88">' +
+      '<path d="M0 0L30 0" stroke="#8aa99d" stroke-width="1" fill="none"/>';
+    [[8, -1, -38], [8, 1, 38], [17, -1, -34], [17, 1, 34], [26, 0, 0]].forEach(function (p) {
+      h += '<ellipse cx="' + (p[0] + 4) + '" cy="' + (p[1] * 5) + '" rx="6.5" ry="2.6" transform="rotate(' + p[2] + ' ' + p[0] + ' 0)"/>';
+    });
+    return h + '</g>';
+  }
+  function vongHoa() {
+    var R = 120, d = function (g, lech) { var r = g * Math.PI / 180, rr = R + (lech || 0); return [150 + rr * Math.cos(r), 150 + rr * Math.sin(r)]; };
+    var o = '', p;
+    var ds = [ // [góc, lệch tâm, loại, cỡ, màu]
+      [-62, 4, 'la', 1, -20], [-122, 6, 'la', .9, 190], [-14, 10, 'la', .9, 60], [130, 8, 'la', .9, 150], [168, 12, 'la', 1, 200], [58, 10, 'la', .8, -10],
+      [-104, 0, 'don', 1.55], [-82, -2, 'don', 1.85], [-44, 0, 'hong', 1.45, 'tim'], [-150, 2, 'hong', 1.05, 'dao'], [-160, -6, 'hong', 1.4, 'tim'],
+      [6, 2, 'don', 1.5], [24, 0, 'don', 1.35], [52, 0, 'hong', 1.4, 'dao'], [42, 10, 'hong', 1.05, 'dao'], [86, -2, 'hong', 1.45, 'tim'],
+      [112, 2, 'don', 1.35], [124, -8, 'don', 1.05], [176, 0, 'don', 1.6]
+    ];
+    ds.forEach(function (f) {
+      p = d(f[0], f[1]);
+      o += f[2] === 'la' ? vhLa(p[0], p[1], f[4], f[3], f[0] % 3 ? '#a7c3b8' : '#b5c99a')
+        : f[2] === 'don' ? vhMauDon(p[0], p[1], f[3]) : vhHong(p[0], p[1], f[3], f[4]);
+    });
+    return '<svg class="vong-hoa" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="' + R + '" fill="none" stroke="#cdb9c0" stroke-width=".8"/>' + o + '</svg>';
+  }
+  function nhanhHoa(lat) { // nhánh hoa nhỏ cho đường phân cách và góc bìa
+    return '<svg class="nhanh-hoa" viewBox="0 0 120 60" aria-hidden="true"' + (lat ? ' style="transform:scaleX(-1)"' : '') + '>' +
+      vhLa(58, 34, 200, .9) + vhLa(62, 30, -20, 1, '#b5c99a') + vhLa(60, 36, 150, .7) +
+      vhMauDon(48, 30, .95) + vhHong(72, 30, .85, 'tim') + vhHong(60, 42, .55, 'dao') + '</svg>';
+  }
   function cumHoaHong(lat) {
     function hong(x, y, r, lop) {
       return '<g transform="translate(' + x + ' ' + y + ')"><circle r="' + r + '" class="hh-' + lop + '"/>' +
@@ -225,6 +268,7 @@
       case 'to-duyen': return '<div class="ngan ngan-chi"><svg viewBox="0 0 200 40" aria-hidden="true"><path class="chi" pathLength="1" d="M4 22C40 6 70 36 100 20C130 4 160 34 196 18"/><g transform="translate(100 20) scale(.55)">' + nutDongTam() + '</g></svg></div>';
       case 'vuon-kinh': return '<div class="ngan ngan-vk"><span></span>' + canhHoaTrang() + '<span></span></div>';
       case 'mai-lan': return '<div class="ngan ngan-ml"><span></span><svg viewBox="-12 -12 24 24" aria-hidden="true">' + [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cy="-6" rx="4.4" ry="5.6" transform="rotate(' + a + ')"/>'; }).join('') + '<circle r="2.6" fill="#f6d77d"/></svg><span></span></div>';
+      case 'vong-hoa': return '<div class="ngan ngan-vh"><span></span>' + nhanhHoa() + '<span></span></div>';
       default: return '<div class="ngan"><span></span></div>';
     }
   }
@@ -241,6 +285,7 @@
       case 'toi-gian': return '<div class="tt-khung-manh"></div>';
       case 'vuon-kinh': return '<div class="vk-mo vk-mo1"></div><div class="vk-mo vk-mo2"></div><div class="vk-mo vk-mo3"></div><div class="vk-mo vk-mo4"></div><div class="vk-mo vk-mo5"></div>';
       case 'mai-lan': return '<div class="ml-sang"></div><div class="ml-mai ml-mai-tren">' + canhMai() + '</div><div class="ml-mai ml-mai-duoi">' + canhMai(true) + '</div>';
+      case 'vong-hoa': return '<div class="vh-goc vh-goc-tren">' + nhanhHoa() + '</div><div class="vh-goc vh-goc-duoi">' + nhanhHoa(true) + '</div>';
       default: return '';
     }
   }
@@ -250,6 +295,7 @@
     var t = docNgay((suKienChinh(cfg) || {}).thoiGian), m = cfg.mau;
     var trongThe = m === 'do-do' ? '<div class="the-hoa the-hoa-trai">' + cumHoaHong() + '</div><div class="the-hoa the-hoa-phai">' + cumHoaHong(true) + '</div><div class="the-tim">♥</div>'
       : m === 'linh-lan' || m === 'xanh-reu' ? monogram(cfg)
+      : m === 'vong-hoa' ? '<div class="vh-mono">' + vongHoa() + '<span>' + esc(chuDau(cfg.chuRe.ten)) + '<i>&amp;</i>' + esc(chuDau(cfg.coDau.ten)) + '</span></div>'
       : m === 'vuon-kinh' ? '<div class="vk-goc vk-goc-tren">' + canhHoaTrang() + '</div><div class="vk-goc vk-goc-duoi">' + canhHoaTrang(true) + '</div><div class="vk-dau">' + canhHoaTrang() + '</div>'
       : m === 'mai-lan' ? '<div class="ml-goc ml-goc-tren">' + canhMai() + '</div><div class="ml-goc ml-goc-duoi">' + hoaLan() + '</div><div class="ml-dau"><span>囍</span></div>'
       : m === 'to-duyen' ? '<svg class="to-vong" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"><path class="chi" pathLength="1" d="M90 194H22Q6 194 6 178V22Q6 6 22 6H178Q194 6 194 22V178Q194 194 178 194H110"/></svg><div class="to-vong-nut"><svg viewBox="-24 -24 48 70">' + nutDongTam() + '</svg></div>' : '';
@@ -288,6 +334,10 @@
     if (cfg.mau === 'mai-lan') return '<header class="dau dau-ml"><div class="ml-khung">' + (anh ? '<img src="' + esc(anh) + '" alt="Ảnh cưới" fetchpriority="high">' : '<div class="ml-trong"></div>') +
       '<div class="ml-khung-mai">' + canhMai() + '</div><div class="ml-khung-lan">' + hoaLan() + '</div></div>' +
       '<div class="dau-chu"><p class="dau-nhan">' + esc(cfg.tieuDeDau || 'Lễ thành hôn') + '</p>' + ten + ngay + (cfg.cauNoi ? '<p class="dau-cau">' + nl2br(cfg.cauNoi) + '</p>' : '') + '</div></header>';
+    if (cfg.mau === 'vong-hoa') return '<header class="dau dau-vh"><p class="dau-nhan">' + esc(cfg.tieuDeDau || 'Save the date') + '</p>' +
+      '<div class="vh-khung"><div class="vh-anh">' + (anh ? '<img src="' + esc(anh) + '" alt="Ảnh cưới" fetchpriority="high">' : '<div class="vh-trong"></div>') + '</div>' + vongHoa() + '</div>' +
+      (t ? '<p class="vh-so">' + hai(t.d) + '.' + hai(t.mo) + '</p>' : '') +
+      '<div class="dau-chu">' + ten + '<p class="vh-cuoi">We are getting married</p>' + ngay + (cfg.cauNoi ? '<p class="dau-cau">' + nl2br(cfg.cauNoi) + '</p>' : '') + '</div></header>';
     if (cfg.mau === 'linh-lan') return '<header class="dau dau-in"><div class="in-vom"><div class="in-hoa">' + canhLinhLan() + '</div>' +
       (t ? '<div class="in-ngay-doc"><span>' + hai(t.d) + '</span><span>' + hai(t.mo) + '</span><span>' + String(t.y).slice(2) + '</span></div>' : '') +
       '<p class="in-ten"><span>' + esc(cfg.chuRe.ten) + ' &amp;</span><span>' + esc(cfg.coDau.ten) + '</span></p></div>' +
@@ -370,10 +420,10 @@
   function phanChuyenTinh(cfg) {
     var ds = cfg.chuyenTinhYeu || []; if (!ds.length) return '';
     var tim = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
-    return '<section class="phan chuyen-tinh hien-dan"><h3 class="tieu-de">Chuyện tình yêu</h3><ol class="dong-tg">' +
+    return '<section class="phan chuyen-tinh hien-dan"><h3 class="tieu-de">Chuyện tình yêu</h3><ol class="dong-tg tg-' + caiDat(cfg).chuyenTinh + '">' +
       ds.map(function (c, i) {
-        return '<li class="tg-muc' + (c.anh ? ' co-anh' : '') + (i % 2 ? ' tg-phai' : '') + '"><span class="tg-nut">' + tim + '</span>' +
-          (c.anh ? '<figure class="tg-anh"><img src="' + esc(c.anh) + '" alt="" loading="lazy"></figure>' : '') +
+        return (i ? '<li class="tg-noi' + (i % 2 ? '' : ' tg-noi-nguoc') + '" aria-hidden="true"></li>' : '') + '<li class="tg-muc' + (c.anh ? ' co-anh' : '') + (i % 2 ? ' tg-phai' : '') + '"><span class="tg-nut">' + tim + '</span>' +
+          (c.anh ? '<figure class="tg-anh"><span class="tg-khung"><img src="' + esc(c.anh) + '" alt="" loading="lazy"></span></figure>' : '') +
           '<div class="tg-chu">' + (c.moc ? '<span class="moc">' + esc(c.moc) + '</span>' : '') + '<h4>' + esc(c.tieuDe) + '</h4>' + (c.noiDung ? '<p>' + nl2br(c.noiDung) + '</p>' : '') + '</div></li>';
       }).join('') + '<li class="tg-ket" aria-hidden="true"><span class="tg-nut">' + tim + '</span></li></ol></section>';
   }
@@ -563,7 +613,10 @@
   }
 
   /* ---------- cài đặt hiệu ứng, giao diện ---------- */
-  var BAY_THEO_MAU = { 'song-hy': 'hoa', 'toi-gian': 'tim', 'hoa-pastel': 'hoa-tim', 'co-dien': 'hoa', 'hien-dai': 'tim', 'han-quoc': 'hoa', 'vuon-xanh': 'la', 'dem-sao': 'sao', 'linh-lan': 'hoa', 'do-do': 'tim', 'xanh-reu': 'la', 'song-hac': 'hoa', 'to-duyen': 'tim', 'vuon-kinh': 'hoa', 'mai-lan': 'hoa' };
+  var BAY_THEO_MAU = { 'song-hy': 'hoa', 'toi-gian': 'tim', 'hoa-pastel': 'hoa-tim', 'co-dien': 'hoa', 'hien-dai': 'tim', 'han-quoc': 'hoa', 'vuon-xanh': 'la', 'dem-sao': 'sao', 'linh-lan': 'hoa', 'do-do': 'tim', 'xanh-reu': 'la', 'song-hac': 'hoa', 'to-duyen': 'tim', 'vuon-kinh': 'hoa', 'mai-lan': 'hoa', 'vong-hoa': 'hoa' };
+  /* kiểu trình bày chuyện tình yêu */
+  var KIEU_CT = { 'truc-giua': 1, 'uon-luon': 1, 'le-trai': 1, 'the-anh': 1, 'nhat-ky': 1 };
+  var CT_THEO_MAU = { 'vong-hoa': 'uon-luon' };
   var KIEU_TC = { 'mot': 1, 'mo-dan': 1, 'ken-burns': 1, 'truot': 1, 'mo-rem': 1, 'phong-to': 1, 'tron': 1 };
   var henTC = 0, roTC = null;
   /* Trình chiếu ảnh đầu thiệp: phủ các lớp ảnh đúng khung ảnh của từng mẫu, ảnh gốc giữ chỗ bên dưới */
@@ -613,6 +666,7 @@
       matDo: h.matDo || 'vua', cuon: h.cuon || 'mo-dan', lapLai: h.lapLai !== false, moBia: h.moBia || 'mo-dan', banTim: h.banTim !== false,
       mauNhan: /^#[0-9a-f]{6}$/i.test(g.mauNhan || '') ? g.mauNhan : '', coChu: g.coChu || 'vua',
       album: !g.album || g.album === 'theo-mau' ? (ALBUM_THEO_MAU[cfg.mau] || 'luoi') : g.album,
+      chuyenTinh: KIEU_CT[g.chuyenTinh] ? g.chuyenTinh : (CT_THEO_MAU[cfg.mau] || 'truc-giua'),
       fontTen: FONT_TEN[g.fontTen] ? g.fontTen : '', fontChu: FONT_CHU[g.fontChu] ? g.fontChu : '',
       anhDau: KIEU_TC[g.anhDau] ? g.anhDau : 'mot', tocDoAnhDau: { nhanh: 3200, cham: 6500 }[g.tocDoAnhDau] || 4800
     };
@@ -772,7 +826,8 @@
     'song-hac': { m: ['may'], c: '#c99a3e', o: .13, bia: ['#f2c25b', .1], cuoi: ['#ffe3a3', .1] },
     'to-duyen': { m: ['chi', 'hoa5'], c: '#b8202c', o: .07, bia: ['#b8202c', .06] },
     'vuon-kinh': { m: ['la', 'hoa5'], c: '#3e5b3b', o: .08, bia: ['#ffffff', .16] },
-    'mai-lan': { m: ['mai'], c: '#7d1a2e', o: .08, bia: ['#e2bf78', .09], cuoi: ['#e2bf78', .1] }
+    'mai-lan': { m: ['mai'], c: '#7d1a2e', o: .08, bia: ['#e2bf78', .09], cuoi: ['#e2bf78', .1] },
+    'vong-hoa': { m: ['hoa5', 'la'], c: '#a88290', o: .1 }
   };
   /* 6 vị trí rải đều trong ô 320×320, mỗi vị trí một hoạ tiết xoay khác nhau */
   var VI_TRI_NEN = [[70, 60, -15, 1.25], [230, 40, 30, 1], [160, 150, 70, 1.4], [40, 220, 160, 1.05], [270, 230, -60, 1.25], [150, 290, 20, .95]];
@@ -931,6 +986,39 @@
       });
     }, { threshold: [0, 0.12, 0.3] });
     document.querySelectorAll('.boc-cuon').forEach(function (b) { ioCuon.observe(b); });
+    hieuUngChuyenTinh(hu);
+  }
+  /* Chuyện tình yêu: từng cột mốc hiện riêng khi lọt vào màn hình (ảnh mở theo hướng kéo, nút nảy, chữ hiện dần),
+     ảnh trôi nhẹ theo thanh cuộn */
+  var ioTg = null, hen_tg = 0;
+  function hieuUngChuyenTinh(hu) {
+    if (ioTg) { ioTg.disconnect(); ioTg = null; }
+    var muc = document.querySelectorAll('.dong-tg .tg-muc');
+    if (!muc.length) return;
+    if (cuonHien === 'khong' || !('IntersectionObserver' in window)) { muc.forEach(function (m) { m.classList.add('anh-hien'); }); return; }
+    document.querySelector('.dong-tg').classList.add('tg-dong');
+    ioTg = new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        var m = x.target;
+        if (x.isIntersecting) {
+          if (m.classList.contains('anh-hien')) return;
+          m.classList.toggle('tu-tren', huongCuon < 0);
+          m.classList.add('anh-hien');
+          if (!hu.lapLai) ioTg.unobserve(m);
+        } else if (hu.lapLai && (x.boundingClientRect.top > innerHeight || x.boundingClientRect.bottom < 0)) m.classList.remove('anh-hien');
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    muc.forEach(function (m) { ioTg.observe(m); });
+    troiAnhTg();
+  }
+  function troiAnhTg() {
+    hen_tg = 0;
+    document.querySelectorAll('.tg-dong .tg-khung img').forEach(function (img) {
+      var r = img.parentNode.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > innerHeight + 50) return;
+      var p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -1 … 1
+      img.style.setProperty('--tg-y', (Math.max(-1, Math.min(1, p)) * -5).toFixed(2) + '%');
+    });
   }
   window.addEventListener('scroll', function () {
     var y = window.scrollY, h = y > yTruoc ? 1 : y < yTruoc ? -1 : huongCuon;
@@ -939,6 +1027,7 @@
     if (cuonHien !== 'khong') { // ảnh đầu trôi chậm hơn nội dung
       var img = document.querySelector('.dau-anh img');
       if (img && y < innerHeight * 1.2) img.style.transform = 'translate3d(0,' + (y * 0.18).toFixed(1) + 'px,0) scale(1.06)';
+      if (!hen_tg && ioTg) hen_tg = requestAnimationFrame(troiAnhTg);
     }
   }, { passive: true });
 

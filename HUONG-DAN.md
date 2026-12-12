@@ -63,7 +63,7 @@ Mở <http://localhost:8686>:
 
 | Trang | Dùng để |
 |---|---|
-| `/` | Trang bán hàng: xem 15 mẫu, bảng giá, đặt qua Zalo |
+| `/` | Trang bán hàng: xem 16 mẫu, bảng giá, đặt qua Zalo |
 | `/mau/<mẫu>/` | Xem từng mẫu với dữ liệu giả, ví dụ `/mau/song-hy/?khach=Anh Tuấn` |
 | `/t/demo/` | Thiệp demo để thử, sửa được trong bảng điều khiển |
 | `/quan-tri/` | **Bảng điều khiển** (chỉ chạy ở máy bạn): tạo thiệp, chọn mẫu, tải ảnh/album/mã QR, chọn hoặc tải nhạc mới, soạn nội dung, xem trước, tự lưu |

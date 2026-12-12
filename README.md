@@ -1,6 +1,6 @@
 # Thiệp cưới online
 
-Bộ công cụ làm và bán thiệp cưới online cho thị trường Việt Nam: 15 mẫu, trang bán hàng, bảng điều khiển (`/quan-tri/`: tạo thiệp,
+Bộ công cụ làm và bán thiệp cưới online cho thị trường Việt Nam: 16 mẫu, trang bán hàng, bảng điều khiển (`/quan-tri/`: tạo thiệp,
 chọn mẫu, tải ảnh và nhạc, xem trước, tự lưu), trang quản lý cho cô dâu chú rể. Trang tĩnh, chi phí vận hành 0 đồng.
 
 ```bash
